@@ -86,6 +86,7 @@ fighters:
     finisher: {name: Personal Best, template: throw, text: "Three sets of ten. Then the bin."}
     quotes: ["Lights out. I mean it this time."]
     look: {skin: "#f0c4a2", hair: "#3a2318", style: long, top: "#c23a4c", sleeves: long, bottom: "#2b3552", legs: trousers, shoes: "#1e1e24"}
+    art: art/mikaela/sheet.webp
 
   - id: saoirse
     name: Saoirse
