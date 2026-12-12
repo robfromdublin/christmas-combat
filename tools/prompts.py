@@ -82,7 +82,7 @@ def main(fid, magenta):
         out += [f"## {f}.png", "", f"{prefix.replace('[POSE]', d).replace('**', '')}", ""]
 
     # Quick mode: the same poses as two grids, so a fighter takes 3 prompts instead of 12.
-    desc = {"idle": "standing in a fighting stance, exactly like the first image"}
+    desc = {"idle": "standing in a fighting stance, exactly like your earlier single image"}
     for f, d in poses:
         d = d.replace("**", "")
         for k, v in fills.items():

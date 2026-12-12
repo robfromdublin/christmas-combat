@@ -59,6 +59,7 @@ fighters:
     finisher: {name: Deadheading, template: head_off, style: strike, sprite: shovel, text: "Snip, snip, dear."}
     quotes: ["Now sit down and I'll put the kettle on."]
     look: {skin: "#f2c9ab", hair: "#3a2a24", style: curly, glasses: true, top: "#a2649e", sleeves: long, bottom: "#4e4466", legs: skirt, shoes: "#5a2a3a"}
+    art: art/grannie/sheet.webp
 
   - id: rob
     name: Rob
