@@ -17,6 +17,11 @@
 #            punt   pulls the head off, drops it and punts it off the top of the screen
 #          throw: lifts the loser onto their shoulders, two squats, then throws them.
 #          explode: the sprite (e.g. note) flies at the loser, who shakes and bursts into pieces. Confetti, no blood.
+#          head_off styles also: throw (the sprite is thrown from the hand), tackle (charges into them).
+#          throw style: press (clean and jerk: overhead, one dip, then throw).
+#          gas: turns round and lets one go; the loser turns green and keels over.
+#          pin: the sprite (e.g. pencil) sticks in the loser, who is then rubbed out top to bottom.
+#          chomp: the sprite (e.g. dino) comes in giant-sized and bites the loser in half. No blood.
 #          uses a sprite or image, plus a line of text.
 # pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
@@ -26,7 +31,7 @@
 #          beard: full | stub | mous    legs: trousers | shorts | skirt | nappy
 #
 # Built-in sprites: tea nappy ball eye look lego joke cap biscuit frog box burger star
-#                   club trowel shovel barbell volleyball footy bow note
+#                   club trowel shovel barbell volleyball footy bow note owl rugby gingerbread pizza pencil dino
 
 # Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
 # (builtin: front_room | garden | seaside). Swap the built-ins for images as you make them.
@@ -117,8 +122,8 @@ fighters:
     group: 1
     height: 1.22
     stats: {speed: 4, power: 2, jump: 5}
-    special: {name: Lego Brick, type: projectile, sprite: lego, speed: 2.8, low: true}
-    finisher: {name: Lego Avalanche, template: rain, sprite: lego, text: "Barefoot. Ouch."}
+    special: {name: Skid Mark, type: dash, low: true}
+    finisher: {name: Wheelie Bin, template: head_off, style: strike, text: "Taking out the rubbish."}
     quotes: ["Watch where you step!"]
     look: {skin: "#f3cbad", hair: "#d6ad62", style: spiky, top: "#e68a2a", sleeves: short, bottom: "#3b5d8f", legs: shorts, shoes: "#2a6ad0"}
 
@@ -127,8 +132,8 @@ fighters:
     group: 2
     height: 1.70
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: The Look, type: projectile, sprite: look, speed: 4.6}
-    finisher: {name: The Silent Treatment, template: shrink, text: "..."}
+    special: {name: Daily Lesson, type: projectile, sprite: owl}
+    finisher: {name: "¡Adiós!", template: head_off, style: throw, sprite: owl, text: "Your streak has ended."}
     quotes: ["I'm not angry. I'm just disappointed."]
     look: {skin: "#f0c4a2", hair: "#c69a58", style: bob, top: "#2a8a8e", sleeves: short, bottom: "#2f4a78", legs: trousers, shoes: "#a03a3a"}
 
@@ -137,8 +142,8 @@ fighters:
     group: 2
     height: 1.82
     stats: {speed: 2, power: 4, jump: 2}
-    special: {name: Flat-Pack Fury, type: dash}
-    finisher: {name: Some Assembly Required, template: giant, sprite: box, text: "There's a few screws left over."}
+    special: {name: Spin Pass, type: projectile, sprite: rugby, speed: 4}
+    finisher: {name: Try Time, template: head_off, style: tackle, text: "And he goes over for the try!"}
     quotes: ["There's a few screws left over. That's normal."]
     look: {skin: "#e9bb98", hair: "#3a2a1c", style: buzz, beard: full, beard_colour: "#4a3020", top: "#6a6a74", sleeves: short, bottom: "#2f3f5f", legs: trousers, shoes: "#5a3a1e"}
 
@@ -147,8 +152,8 @@ fighters:
     group: 2
     height: 1.50
     stats: {speed: 3, power: 2, jump: 4}
-    special: {name: Rage Quit Uppercut, type: uppercut}
-    finisher: {name: Uninstalled, template: shrink, text: "GG. Easy."}
+    special: {name: Bar Path, type: swing, sprite: barbell}
+    finisher: {name: Clean and Jerk, template: throw, style: press, text: "Good lift! Three white lights."}
     quotes: ["GG. Easy."]
     look: {skin: "#f1c6a6", hair: "#5a3a22", style: short, top: "#26262e", sleeves: long, bottom: "#3b5d8f", legs: trousers, shoes: "#d03a3a"}
 
@@ -157,8 +162,8 @@ fighters:
     group: 2
     height: 1.40
     stats: {speed: 4, power: 2, jump: 4}
-    special: {name: Top Bins Volley, type: projectile, sprite: ball}
-    finisher: {name: Penalty Shootout, template: rain, sprite: ball, text: "Top bins! Every one!"}
+    special: {name: Volley, type: projectile, sprite: ball}
+    finisher: {name: Top Corner, template: head_off, style: shot, sprite: ball, text: "Get in!"}
     quotes: ["Top bins! Did you see that?"]
     look: {skin: "#f3cbad", hair: "#b0602a", style: spiky, top: "#c43030", stripe: "#f2f2f2", sleeves: short, bottom: "#f2f2f2", legs: shorts, shoes: "#202020"}
 
@@ -167,8 +172,8 @@ fighters:
     group: 2
     height: 1.28
     stats: {speed: 4, power: 2, jump: 4}
-    special: {name: Sugar Rush, type: spin}
-    finisher: {name: Sugar Crash, template: send_to_bed, text: "Too many biscuits. Night night."}
+    special: {name: Gingerbread Man, type: projectile, sprite: gingerbread}
+    finisher: {name: Silent But Deadly, template: gas, text: "Who did that?!"}
     quotes: ["Can I have another biscuit now?"]
     look: {skin: "#f3cbad", hair: "#8a6038", style: buzz, top: "#e2c02e", sleeves: short, bottom: "#2a6a4a", legs: shorts, shoes: "#2a2a2a"}
 
@@ -177,8 +182,8 @@ fighters:
     group: 1
     height: 1.80
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: Barbecue Flip, type: uppercut}
-    finisher: {name: Burger Drop, template: giant, sprite: burger, text: "Well done. Like you."}
+    special: {name: Pizza Delivery, type: projectile, sprite: pizza}
+    finisher: {name: Pizza Cutter, template: head_off, style: throw, sprite: pizza, text: "Slice of the day."}
     quotes: ["Who wants a burger? Well done. Like you."]
     look: {skin: "#eec0a0", hair: "#2c1c12", style: short, beard: stub, glasses: true, top: "#4a7ab2", sleeves: short, bottom: "#a8915e", legs: trousers, shoes: "#4a2e1a"}
 
@@ -187,8 +192,8 @@ fighters:
     group: 1
     height: 1.67
     stats: {speed: 3, power: 3, jump: 3}
-    special: {name: School Run Rush, type: dash}
-    finisher: {name: Bedtime Means Bedtime, template: send_to_bed, text: "Teeth brushed? In you get."}
+    special: {name: Sketch, type: projectile, sprite: pencil, speed: 5}
+    finisher: {name: Rubbed Out, template: pin, sprite: pencil, text: "Back to the drawing board."}
     quotes: ["Shoes on, coats on, we are LEAVING."]
     look: {skin: "#f0c4a2", hair: "#4a2c1a", style: pony, top: "#e2705e", sleeves: short, bottom: "#2b3552", legs: trousers, shoes: "#f0f0f0"}
 
@@ -197,8 +202,8 @@ fighters:
     group: 1
     height: 1.03
     stats: {speed: 5, power: 1, jump: 4}
-    special: {name: Tantrum Tornado, type: spin}
-    finisher: {name: Time Out, template: shrink, text: "Go and sit on the step."}
+    special: {name: "Rawr!", type: projectile, sprite: dino}
+    finisher: {name: Jurassic Snack, template: chomp, sprite: dino, text: "RAWRRR!"}
     quotes: ["NO! I'M NOT TIRED!"]
     look: {skin: "#f5cfb2", hair: "#7a5030", style: spiky, top: "#5aa64a", sleeves: short, bottom: "#2f4a78", legs: shorts, shoes: "#d03a3a"}
 
@@ -208,6 +213,6 @@ fighters:
     height: 0.76
     stats: {speed: 5, power: 1, jump: 3}
     special: {name: Nappy Bomb, type: lob, sprite: nappy}
-    finisher: {name: Nappy Avalanche, template: rain, sprite: nappy, text: "Ba ba ba!"}
+    finisher: {name: Code Brown, template: head_off, style: throw, sprite: nappy, text: "Who needs changing now?"}
     quotes: ["Ba ba ba! (Translation: you lose.)"]
     look: {skin: "#f6d2b6", hair: "#c89a60", style: tuft, top: "#8cc2e2", sleeves: long, bottom: "#f6f6f6", legs: nappy, shoes: "#f6d2b6"}
