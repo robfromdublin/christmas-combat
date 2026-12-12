@@ -106,6 +106,7 @@ fighters:
     special: {name: Speccy, type: uppercut}
     finisher: {name: Torpedo, template: head_off, style: punt, text: "Straight through the big sticks!"}
     quotes: ["Mind your hurley next time!"]
+    art: art/cillian/sheet.webp
     look: {skin: "#f1c6a6", hair: "#6a4428", style: spiky, top: "#2a8a4c", stripe: "#f2f2f2", sleeves: short, bottom: "#1f2f5a", legs: shorts, shoes: "#202020"}
 
   - id: orla
