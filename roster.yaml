@@ -59,6 +59,7 @@ fighters:
     finisher: {name: Back of the Net, template: head_off, sprite: ball, text: "He shoots... HE SCORES!"}
     quotes: ["Why did the fighter bring a ladder? To reach the next level."]
     look: {skin: "#eec0a0", hair: "#5a3a24", style: short, beard: stub, glasses: false, top: "#2c4c80", sleeves: short, bottom: "#3b5d8f", legs: trousers, shoes: "#e8e8e8"}
+    art: art/rob/sheet.webp
 
   - id: mikaela
     name: Mikaela
