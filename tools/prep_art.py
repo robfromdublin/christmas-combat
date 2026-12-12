@@ -66,10 +66,17 @@ def cutout(path):
         raise SystemExit(f"{path.name}: no figure found. Is the background one plain colour?")
     big = max(sizes)
     keep = np.zeros(len(sizes), bool)
+    dropped = 0
     for i, s in enumerate(sizes[1:], 1):
         ys, xs = np.nonzero(lab == i)
         in_corner = ys.min() > small.shape[0] * 0.85 and xs.min() > small.shape[1] * 0.85
-        keep[i] = s >= big * 0.01 and not in_corner
+        # Props (a ball, a cup) are small; a second figure (an opponent Gemini added) is not.
+        second_figure = s != big and s >= big * 0.3
+        dropped += second_figure
+        keep[i] = s >= big * 0.01 and not in_corner and not second_figure
+    if dropped:
+        print(f"  {path.name}: removed {dropped} other figure(s), probably an opponent. Check the preview; "
+              "if they were touching, regenerate or ask Gemini to remove them.")
     mask = np.kron(keep[lab], np.ones((f, f), bool))
     full = np.zeros((h, w), bool)
     full[: mask.shape[0], : mask.shape[1]] = mask
