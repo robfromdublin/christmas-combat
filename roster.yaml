@@ -7,7 +7,8 @@
 #          projectiles and lobs use a sprite (built-in) or image (PNG path).
 #          optional: speed (default 3.4), low: true (slides along the floor; jump it).
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
-#          template: rain | giant | shrink | send_to_bed | transform
+#          template: rain | giant | shrink | send_to_bed | transform | head_off
+#          (head_off: the sprite, e.g. a ball, is kicked at the loser's head and knocks it clean off. No blood.)
 #          uses a sprite or image, plus a line of text.
 # pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
@@ -54,8 +55,8 @@ fighters:
     group: 1
     height: 1.80
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: Dad Joke, type: projectile, sprite: joke}
-    finisher: {name: Dad Joke Avalanche, template: rain, sprite: joke, text: "I'll be here all week."}
+    special: {name: Top Bins, type: projectile, sprite: ball}
+    finisher: {name: Back of the Net, template: head_off, sprite: ball, text: "He shoots... HE SCORES!"}
     quotes: ["Why did the fighter bring a ladder? To reach the next level."]
     look: {skin: "#eec0a0", hair: "#5a3a24", style: short, beard: stub, glasses: false, top: "#2c4c80", sleeves: short, bottom: "#3b5d8f", legs: trousers, shoes: "#e8e8e8"}
 

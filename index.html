@@ -422,7 +422,7 @@ function aiIn(f,o){
  const r={...h};for(const b of BTN)r['p'+b]=h[b]&&!A.prev[b];A.prev=h;return r}
 
 // ================= FINISHERS =================
-// Templates: rain | giant | shrink | send_to_bed | transform. X.lo says how the loser is drawn.
+// Templates: rain | giant | shrink | send_to_bed | transform | head_off. X.lo says how the loser is drawn.
 function startFinisher(w,l){const fin=w.def.fin;
  G.phase='fx';G.pt=0;G.fx={tpl:fin.tpl,it:fin.item,w,l,items:[],lo:{},dim:0};setS(w,'fin');w.face=l.x>=w.x?1:-1;w.pose='finisher';
  G.ann=null;sfx('special')}
@@ -445,6 +445,20 @@ function fxStep(){const X=G.fx,t=G.pt,L=X.l;
  }else if(X.tpl=='transform'){
   if(t==30){sfx('poof');sparks(L.x,GY-20,['#fff','#ddd','#c8f0c8'],30,3)}
   if(t>30){const hop=Math.abs(Math.sin(t*.12))*10;X.items=[{x:L.x+Math.sin(t*.03)*20,y:GY-10-hop,r:0,sc:3}];X.lo={hide:1}}
+ }else if(X.tpl=='head_off'){
+  // The item (a ball) is kicked at the loser's head, which flies off and bounces. No blood: stars and dust.
+  const W_=X.w,dir=W_.face,cut=L.def.sheet?Math.round(L.def.h*.17):12,hy=GY-L.def.h+cut/2;
+  if(!W_.def.sheet)W_.pose=t>=8&&t<40?'kick':'idle0';
+  if(t==12){X.ball={x:W_.x+dir*12,y:GY-12,vx:(L.x-W_.x-dir*12)/14,vy:(hy-GY+12)/14,r:0};sfx('special')}
+  const b=X.ball;if(b){b.x+=b.vx;b.y+=b.vy;b.r+=.3;if(X.head)b.vy+=.25;if(b.y>GY-4){b.y=GY-4;b.vy*=-.5;b.vx*=.8}}
+  if(t==26){X.head={x:L.x,y:hy,vx:dir*1.5,vy:-6,r:0};b.vx=-dir*1.6;b.vy=-3;shake=12;hs=6;sfx('boom');
+   sparks(L.x,hy,['#fff','#ffd23a','#fff4d0'],26,3.5)}
+  const hd=X.head;if(hd){hd.vy+=.28;hd.x+=hd.vx;hd.y+=hd.vy;hd.r+=hd.vx*.14;
+   if(hd.y>=GY-cut/2){hd.y=GY-cut/2;if(hd.vy>1.2)sfx('land');hd.vy*=-.45;hd.vx*=.75;if(Math.abs(hd.vy)<1)hd.vx*=.9}
+   hd.x=Math.max(6,Math.min(W-6,hd.x))}
+  X.items=b?[{x:b.x,y:b.y,r:b.r,sc:1}]:[];
+  const fall=Math.min(1,Math.max(0,(t-75)/22)**2);if(t==97){sfx('land');shake=6;sparks(L.x-L.face*L.def.h*.6,GY-2,['#c8b8a0','#a89880'],14,2)}
+  X.lo=t<26?{}:{cut,rot:-L.face*fall*Math.PI/2,dy:-(L.def.d.bw/2)*fall};
  }
  if(t==200){announce('ANNIHILATION!');sfx('ko')}
  if(t>=300){G.scr='result';G.t=0}
@@ -454,6 +468,7 @@ function fxDraw(){const X=G.fx;if(!X)return;
  if(X.bed){const x=X.l.x,bw=X.l.def.h+14;R(cx,x-bw/2-4,GY-22,4,22,'#6a3a1e');R(cx,x+bw/2,GY-14,4,14,'#6a3a1e');R(cx,x-bw/2,GY-10,bw,6,'#f4f4f4');R(cx,x-bw/2,GY-4,bw,4,'#6a3a1e')}
 }
 function fxDrawTop(){const X=G.fx;if(!X)return;
+ if(X.head){const L=X.l,cut=X.lo.cut;drawSpr(L.def,L.pose,X.head.x,X.head.y,L.face,1,0,1,1,{cut,head:1,rot:X.head.r,oy:L.def.h-cut/2})}
  for(const it of X.items)drawItem(X.it,it.x,it.y,it.sc||1,1,it.r*Math.PI/2);
  if(X.bed){const x=X.l.x,bw=X.l.def.h+14;R(cx,x-bw/2+10,GY-16,bw-10,7,X.w.def.top);R(cx,x-bw/2+10,GY-16,bw-10,1,shade(X.w.def.top,.3))}
  if(G.pt>20){R(cx,0,38,W,30,'#0c0614c0');txt(X.w.def.fin.n.toUpperCase(),W/2,42,8,'#ffd23a','center');txt(X.w.def.fin.text,W/2,55,8,'#f3e9d2','center')}
@@ -496,8 +511,11 @@ function fightStep(){
 function txt(s,x,y,size=8,col='#fff',al='left',sh='#1b1124'){cx.font=size+'px '+FONT;cx.textAlign=al;cx.textBaseline='top';const d=Math.max(1,size/8);
  cx.fillStyle=sh;cx.fillText(s,x+d,y+d);cx.fillStyle=col;cx.fillText(s,x,y)}
 function wrap(s,max){const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>max){out.push(l);l=w}else l=(l+' '+w).trim()}out.push(l);return out}
-function drawSpr(def,pn,x,y,face,sc=1,lying=0,sx=1,sy=1){
+// ex (head_off finisher): {cut, head, rot, oy}. cut = head height; head:1 draws only the head, else only the body.
+function drawSpr(def,pn,x,y,face,sc=1,lying=0,sx=1,sy=1,ex){
  cx.save();cx.translate(Math.round(x),Math.round(y));
+ if(ex){cx.rotate(ex.rot||0);cx.translate(0,ex.oy||0);const c=-(def.h-ex.cut);cx.beginPath();
+  if(ex.head)cx.rect(-150,c-150,300,150);else cx.rect(-150,c,300,300);cx.clip()}
  const s=def.sheet;
  if(s){const cell=CELL[lying?'down':FMAP[pn]||'idle'],k=s.k*sc;
   cx.scale(face*sx,sy);cx.imageSmoothingEnabled=true;if(def.alt)cx.filter='hue-rotate(150deg)';
@@ -519,8 +537,8 @@ function drawF(f){
  const sw=(f.d.bw+10-Math.min(8,(GY-f.y)/6))*(o.sx||1);cx.fillStyle='#0005';cx.fillRect(Math.round(f.x-sw/2),GY-1,Math.round(sw),3);
  const lying=o.lying!=null?o.lying:f.state=='down'&&f.y>=GY&&f.t>4;
  const wob=f.state=='dazed'?Math.sin(G.t*.15)*2:0;
- drawSpr(f.def,f.pose,f.x+wob,f.y+(o.dy||0),f.face,1,lying,o.sx||1,o.sy||1);cx.globalAlpha=1;
- if(f.state=='dazed')for(let i=0;i<3;i++){const a=G.t*.1+i*2.1;R(cx,Math.round(f.x+wob+Math.cos(a)*8),Math.round(f.y-f.def.h-3+Math.sin(a)*2),2,2,'#ffd23a')}
+ drawSpr(f.def,f.pose,f.x+wob,f.y+(o.dy||0),f.face,1,lying,o.sx||1,o.sy||1,o.cut?{cut:o.cut,rot:o.rot}:null);cx.globalAlpha=1;
+ if(f.state=='dazed'&&!o.cut)for(let i=0;i<3;i++){const a=G.t*.1+i*2.1;R(cx,Math.round(f.x+wob+Math.cos(a)*8),Math.round(f.y-f.def.h-3+Math.sin(a)*2),2,2,'#ffd23a')}
  if(o.zzz)for(let i=0;i<3;i++){const k=(G.t/40+i/3)%1;txt('z',f.x-f.face*10+Math.sin(k*9)*3,GY-14-k*26+(o.dy||0),8,'#fff')}
 }
 function bg(s,dim){if(s.img){if(s.img.complete&&s.img.naturalWidth){cx.imageSmoothingEnabled=true;cx.drawImage(s.img,0,0,W,H);cx.imageSmoothingEnabled=false}else R(cx,0,0,W,H,'#1d1030')}else{cx.imageSmoothingEnabled=false;cx.drawImage(s.c,0,0);s.anim(cx,G.t)}if(dim){cx.fillStyle=dim;cx.fillRect(0,0,W,H)}}
