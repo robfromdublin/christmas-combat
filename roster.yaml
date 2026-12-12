@@ -127,6 +127,7 @@ fighters:
     special: {name: Skid Mark, type: dash, low: true}
     finisher: {name: Wheelie Bin, template: head_off, style: strike, text: "Taking out the rubbish."}
     quotes: ["Watch where you step!"]
+    art: art/aidan/sheet.webp
     look: {skin: "#f3cbad", hair: "#d6ad62", style: spiky, top: "#e68a2a", sleeves: short, bottom: "#3b5d8f", legs: shorts, shoes: "#2a6ad0"}
 
   - id: emily
