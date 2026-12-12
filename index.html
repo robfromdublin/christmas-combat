@@ -36,7 +36,7 @@ body.touch #wrap{padding:0}
    <div class="pad ab"><button data-b="p">P</button><button data-b="k">K</button><button data-b="s">S</button></div>
   </div>
  </div>
- <div id="help"><b>P1</b> W A S D move · F punch · G kick · H special &nbsp; <b>P2</b> arrows · K punch · L kick · ; special<br>Hold back to block · Down to duck · Special on a dazed loser for a finisher · Enter confirm · Esc menu</div>
+ <div id="help"><b>P1</b> W A S D move · F punch · G kick · H special &nbsp; <b>P2</b> arrows · K punch · L kick · ; special<br>Hold back to block · Down to duck · Special on a dazed opponent to finish them · Enter confirm · Esc menu</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
 <script>
@@ -184,7 +184,7 @@ function fromYaml(y){
   legs:['trousers','shorts','skirt','nappy'].includes(L.legs)?L.legs:'trousers',shoe:L.shoes||'#222',
   sp:{t:T[sp.type]||'proj',n:String(sp.name||'Special'),arc:sp.type=='lob',item:itemSpec(sp,'ball'),speed:+sp.speed||3.4,low:!!sp.low},
   fin:{n:String(fi.name||'Finisher'),tpl:fi.template||'rain',item:itemSpec(fi,'star'),text:String(fi.text||'')},
-  quotes:[].concat(y.quotes||['...']).map(String),art:y.art||null};
+  quotes:[].concat(y.quotes||['...']).map(String),art:y.art||null,pr:['him','her'].includes(y.pronoun)?y.pronoun.toUpperCase():'THEM'};
  f.d=dims(f);f.spd=1+.2*n(st.speed);f.pow=.7+.1*n(st.power);f.jv=5.2+.3*n(st.jump);f.first=f.name.toUpperCase();
  if(f.art)loadSheet(f);
  return f}
@@ -195,8 +195,8 @@ function loadSheet(f){const im=new Image();im.onload=()=>{const c=im.width/4|0,t
  if(bot>top)f.sheet={im,c,foot:bot,top,k:f.h/(bot-top+1)}};im.src=f.art}
 
 // ================= STAGES =================
-const STAGES=[
-{n:"Grannie's Front Room",bake(g){const r=rng(7);
+let STAGES=[
+{id:'front_room',n:"Grannie's Front Room",bake(g){const r=rng(7);
  R(g,0,0,W,H,'#6e3436');for(let x=0;x<W;x+=14)R(g,x,0,6,176,'#633031');R(g,0,30,W,4,'#3e2418');
  R(g,128,48,26,20,'#c9a24a');R(g,131,51,20,14,'#7aa0c0');R(g,131,59,20,6,'#4a7a3a');
  R(g,250,44,20,26,'#c9a24a');R(g,253,47,14,20,'#e8d8c0');R(g,257,50,6,6,'#a07050');R(g,256,56,8,9,'#4a5a8a');
@@ -221,7 +221,7 @@ const STAGES=[
  for(let i=0;i<9;i++){const h=8+((Math.sin(t*.25+i*1.7)+1)*5|0);R(g,176+i*5,176-h,5,h,i%2?'#ff8a2a':'#e04a1a');R(g,177+i*5,176-h*.6|0,3,h*.6|0,'#ffd23a')}
  const cols=['#ff4040','#ffd23a','#40a0ff','#ff70e0'];this.lights.forEach(([x,y],i)=>R(g,x,y,2,2,cols[(i+(t/20|0))%4]));
 }},
-{n:'The Back Garden',bake(g){const r=rng(3);
+{id:'garden',n:'The Back Garden',bake(g){const r=rng(3);
  ['#2c1e4e','#46265a','#6a2e5e','#94385a','#c04a50','#e06a48','#f09048','#f8b45a'].forEach((c,i)=>R(g,0,i*14,W,14,c));R(g,0,112,W,20,'#f8c870');
  for(let dy=-24;dy<=24;dy++){const w=Math.sqrt(576-dy*dy)|0;R(g,284-w,112+dy,w*2,1,'#ffe08a')}
  for(let x=-10;x<W;){const w=34+r()*30|0,h=34+r()*30|0;R(g,x,124-h,w-4,h+10,'#2e1c36');R(g,x+4,118-h,w-12,6,'#2e1c36');
@@ -234,7 +234,7 @@ const STAGES=[
  R(g,0,182,W,34,'#3e7a32');for(let x=0;x<W;x+=48)R(g,x,182,24,34,'#46863a');
  for(let i=0;i<40;i++)R(g,r()*W|0,180+(r()*4|0),2,2,['#ffd23a','#f4f4f4','#e2609c'][i%3]);
 },anim(){}},
-{n:'The Seaside',bake(g){const r=rng(11);
+{id:'seaside',n:'The Seaside',bake(g){const r=rng(11);
  ['#5aaee0','#6ab8e6','#7ac4ea','#8cd0ee','#a2daf0'].forEach((c,i)=>R(g,0,i*24,W,24,c));
  R(g,0,98,90,24,'#4a7a4a');R(g,20,90,50,10,'#4a7a4a');R(g,0,108,120,14,'#3e6a40');
  R(g,0,120,W,52,'#2a72a8');R(g,0,120,W,5,'#24609a');
@@ -446,7 +446,7 @@ function fxStep(){const X=G.fx,t=G.pt,L=X.l;
   if(t==30){sfx('poof');sparks(L.x,GY-20,['#fff','#ddd','#c8f0c8'],30,3)}
   if(t>30){const hop=Math.abs(Math.sin(t*.12))*10;X.items=[{x:L.x+Math.sin(t*.03)*20,y:GY-10-hop,r:0,sc:3}];X.lo={hide:1}}
  }
- if(t==200)announce('BEDTIME!');
+ if(t==200){announce('ANNIHILATION!');sfx('ko')}
  if(t>=300){G.scr='result';G.t=0}
 }
 function fxDraw(){const X=G.fx;if(!X)return;
@@ -479,14 +479,14 @@ function fightStep(){
    if(!G.win)announce('DRAW');
    else{G.win.wins++;G.win.inv=0;G.win.mv=null;
     if(G.win.wins>=2){const l=F[1-G.win.side];G.phase='finish';G.pt=0;projs=[];setS(G.win,'idle');G.win.vx=0;
-     setS(l,'dazed');Object.assign(l,{hp:0,vx:0,vy:0,y:GY,inv:0});G.cpuFin=60+rnd(60);announce('TUCK THEM IN!',16);sfx('bell')}
+     setS(l,'dazed');Object.assign(l,{hp:0,vx:0,vy:0,y:GY,inv:0});G.cpuFin=60+rnd(60);announce('FINISH '+l.def.pr+'!');sfx('bell')}
     else{if(G.win.state!='down')setS(G.win,'win');announce(G.win.first+' WINS',16)}}}
   if(G.pt>=230&&G.phase=='ko'){G.round++;startRound()}
  }else if(G.phase=='finish'){
   const w=G.win,l=F[1-w.side],cpu=G.mode==1&&w.side==1,i=cpu?{ps:G.pt==G.cpuFin&&Math.random()<.8}:ins[w.side];
   F.forEach((f,k)=>upd(f,F[1-k],NONE));
   if(i&&i.ps)startFinisher(w,l);
-  else if(G.pt>=180){G.phase='end';G.pt=0;setS(l,'down');l.vy=-2;l.vx=-l.face*1.5;setS(w,'win');announce('BEDTIME!');sfx('ko')}
+  else if(G.pt>=180){G.phase='end';G.pt=0;setS(l,'down');l.vy=-2;l.vx=-l.face*1.5;setS(w,'win');announce('MERCY...');sfx('ko')}
  }else if(G.phase=='end'){F.forEach((f,k)=>upd(f,F[1-k],NONE));if(G.pt>=150){G.scr='result';G.t=0}}
  else if(G.phase=='fx')fxStep();
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--}parts=parts.filter(p=>p.l>0);
@@ -521,9 +521,9 @@ function drawF(f){
  const wob=f.state=='dazed'?Math.sin(G.t*.15)*2:0;
  drawSpr(f.def,f.pose,f.x+wob,f.y+(o.dy||0),f.face,1,lying,o.sx||1,o.sy||1);cx.globalAlpha=1;
  if(f.state=='dazed')for(let i=0;i<3;i++){const a=G.t*.1+i*2.1;R(cx,Math.round(f.x+wob+Math.cos(a)*8),Math.round(f.y-f.def.h-3+Math.sin(a)*2),2,2,'#ffd23a')}
- if((lying&&f.hp<=0&&G.phase!='fx')||o.zzz)for(let i=0;i<3;i++){const k=(G.t/40+i/3)%1;txt('z',f.x-f.face*10+Math.sin(k*9)*3,GY-14-k*26+(o.dy||0),8,'#fff')}
+ if(o.zzz)for(let i=0;i<3;i++){const k=(G.t/40+i/3)%1;txt('z',f.x-f.face*10+Math.sin(k*9)*3,GY-14-k*26+(o.dy||0),8,'#fff')}
 }
-function bg(s,dim){cx.imageSmoothingEnabled=false;cx.drawImage(s.c,0,0);s.anim(cx,G.t);if(dim){cx.fillStyle=dim;cx.fillRect(0,0,W,H)}}
+function bg(s,dim){if(s.img){if(s.img.complete&&s.img.naturalWidth){cx.imageSmoothingEnabled=true;cx.drawImage(s.img,0,0,W,H);cx.imageSmoothingEnabled=false}else R(cx,0,0,W,H,'#1d1030')}else{cx.imageSmoothingEnabled=false;cx.drawImage(s.c,0,0);s.anim(cx,G.t)}if(dim){cx.fillStyle=dim;cx.fillRect(0,0,W,H)}}
 function hud(){
  F.forEach((f,i)=>{const w=150,x=i?W-12-w:12,y=10;
   R(cx,x-2,y-2,w+4,12,'#1b1124');R(cx,x,y,w,8,'#5a1020');
@@ -612,7 +612,8 @@ let acc=0,last=performance.now();
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
 async function boot(){
  try{const r=await fetch('roster.yaml',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
-  const y=jsyaml.load(await r.text());ROSTER=(y.fighters||[]).map(fromYaml);if(!ROSTER.length)throw Error('no fighters in roster.yaml');G.scr='title'}
+  const y=jsyaml.load(await r.text());ROSTER=(y.fighters||[]).map(fromYaml);
+  const st=(y.stages||[]).map(s=>s.image?{n:String(s.name||''),img:loadImg(s.image)}:STAGES.find(b=>b.id==s.builtin)).filter(Boolean);if(st.length)STAGES=st;if(!ROSTER.length)throw Error('no fighters in roster.yaml');G.scr='title'}
  catch(e){G.err=String(e.message||e)}}
 requestAnimationFrame(loop);boot();
 window.__G={G,get ROSTER(){return ROSTER},startMatch,startFinisher,loadSheet,step,draw,get F(){return F}};

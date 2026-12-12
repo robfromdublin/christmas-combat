@@ -9,6 +9,7 @@
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
 #          template: rain | giant | shrink | send_to_bed | transform
 #          uses a sprite or image, plus a line of text.
+# pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
 # art      path to a pose sheet (see README). Leave it out to use the code-drawn sprite.
 # look     colours and hairstyle for the code-drawn sprite.
@@ -17,9 +18,18 @@
 #
 # Built-in sprites: tea nappy ball eye look lego joke cap biscuit frog box burger star
 
+# Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
+# (builtin: front_room | garden | seaside). Swap the built-ins for images as you make them.
+stages:
+  - {builtin: front_room}
+  - {builtin: garden}
+  - {builtin: seaside}
+  # - {name: "Grannie's Front Room", image: art/stages/front-room.webp}
+
 fighters:
   - id: grandad
     name: Grandad
+    pronoun: him
     group: 1
     height: 1.70
     stats: {speed: 1, power: 4, jump: 1}
@@ -30,6 +40,7 @@ fighters:
 
   - id: grannie
     name: Grannie
+    pronoun: her
     group: 1
     height: 1.60
     stats: {speed: 1, power: 4, jump: 1}
