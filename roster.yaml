@@ -116,6 +116,7 @@ fighters:
     special: {name: Allegro, type: swing, sprite: bow}
     finisher: {name: Crescendo, template: explode, sprite: note, text: "That note was a bit sharp."}
     quotes: ["I won! Again! Write it down!"]
+    art: art/orla/sheet.webp
     look: {skin: "#f3cbad", hair: "#d6ad62", style: pony, top: "#e2609c", sleeves: short, bottom: "#4a3a8c", legs: trousers, shoes: "#e2609c"}
 
   - id: aidan
