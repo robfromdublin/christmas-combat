@@ -3,12 +3,20 @@
 # height   metres. Sets the fighter's size on screen.
 # group    1 or 2. Colours their box on the select screen.
 # stats    1 (low) to 5 (high): speed, power, jump.
-# special  type: projectile | lob | dash | uppercut | spin
+# special  type: projectile | lob | dash | uppercut | spin | swing
 #          projectiles and lobs use a sprite (built-in) or image (PNG path).
+#          swing: steps in and swings the sprite (club, trowel...). A sprite on an uppercut is held in the hand.
+#          (Fighters with image art show the weapon in their own special.png, so the sprite isn't drawn for them.)
 #          optional: speed (default 3.4), low: true (slides along the floor; jump it).
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
-#          template: rain | giant | shrink | send_to_bed | transform | head_off
-#          (head_off: the sprite, e.g. a ball, is kicked at the loser's head and knocks it clean off. No blood.)
+#          template: rain | giant | shrink | send_to_bed | transform | head_off | throw | explode
+#          head_off: the loser's head comes clean off (no blood). style:
+#            shot   (default) the sprite, e.g. a ball, is kicked at the head
+#            strike walks up and swings the sprite (club, shovel) at the head
+#            serve  pulls the head off, tosses it up and serves it off the screen
+#            punt   pulls the head off, drops it and punts it off the top of the screen
+#          throw: lifts the loser onto their shoulders, two squats, then throws them.
+#          explode: the sprite (e.g. note) flies at the loser, who shakes and bursts into pieces. Confetti, no blood.
 #          uses a sprite or image, plus a line of text.
 # pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
@@ -18,6 +26,7 @@
 #          beard: full | stub | mous    legs: trousers | shorts | skirt | nappy
 #
 # Built-in sprites: tea nappy ball eye look lego joke cap biscuit frog box burger star
+#                   club trowel shovel barbell volleyball footy bow note
 
 # Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
 # (builtin: front_room | garden | seaside). Swap the built-ins for images as you make them.
@@ -34,10 +43,11 @@ fighters:
     group: 1
     height: 1.70
     stats: {speed: 1, power: 4, jump: 1}
-    special: {name: Old School Uppercut, type: uppercut}
-    finisher: {name: Flat Cap of Doom, template: giant, sprite: cap, text: "Mind the cap."}
+    special: {name: "Fore!", type: swing, sprite: club}
+    finisher: {name: Hole in One, template: head_off, style: strike, sprite: club, text: "Back to the clubhouse."}
     quotes: ["In my day we didn't have special moves. We had manners."]
     look: {skin: "#efc4a4", hair: "#dedbd4", style: bald, beard: mous, beard_colour: "#dedbd4", glasses: true, top: "#8a6a48", sleeves: long, bottom: "#55555f", legs: trousers, shoes: "#3b2a1e"}
+    art: art/grandad/sheet.webp
 
   - id: grannie
     name: Grannie
@@ -45,10 +55,10 @@ fighters:
     group: 1
     height: 1.60
     stats: {speed: 1, power: 4, jump: 1}
-    special: {name: Hot Cup of Tea, type: projectile, sprite: tea}
-    finisher: {name: Biscuit Barrage, template: rain, sprite: biscuit, text: "Have another biscuit, dear."}
+    special: {name: Weeding Out, type: swing, sprite: trowel}
+    finisher: {name: Deadheading, template: head_off, style: strike, sprite: shovel, text: "Snip, snip, dear."}
     quotes: ["Now sit down and I'll put the kettle on."]
-    look: {skin: "#f2c9ab", hair: "#efebf4", style: curly, glasses: true, top: "#a2649e", sleeves: long, bottom: "#4e4466", legs: skirt, shoes: "#5a2a3a"}
+    look: {skin: "#f2c9ab", hair: "#3a2a24", style: curly, glasses: true, top: "#a2649e", sleeves: long, bottom: "#4e4466", legs: skirt, shoes: "#5a2a3a"}
 
   - id: rob
     name: Rob
@@ -66,8 +76,8 @@ fighters:
     group: 1
     height: 1.70
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: Bedtime Uppercut, type: uppercut}
-    finisher: {name: Lights Out, template: send_to_bed, text: "And I don't want to hear another word."}
+    special: {name: Power Clean, type: uppercut, sprite: barbell}
+    finisher: {name: Personal Best, template: throw, text: "Three sets of ten. Then the bin."}
     quotes: ["Lights out. I mean it this time."]
     look: {skin: "#f0c4a2", hair: "#3a2318", style: long, top: "#c23a4c", sleeves: long, bottom: "#2b3552", legs: trousers, shoes: "#1e1e24"}
 
@@ -76,8 +86,8 @@ fighters:
     group: 1
     height: 1.55
     stats: {speed: 3, power: 2, jump: 4}
-    special: {name: Eye Roll, type: projectile, sprite: eye}
-    finisher: {name: Left on Read, template: shrink, text: "Seen. 11:42pm."}
+    special: {name: Spike, type: projectile, sprite: volleyball, speed: 4.5}
+    finisher: {name: Ace, template: head_off, style: serve, text: "Didn't even touch the net."}
     quotes: ["That was so embarrassing. For you."]
     look: {skin: "#f3cbad", hair: "#8e5a32", style: long, top: "#6a4ab4", sleeves: long, bottom: "#222230", legs: trousers, shoes: "#f0f0f0"}
 
@@ -86,8 +96,8 @@ fighters:
     group: 1
     height: 1.40
     stats: {speed: 4, power: 2, jump: 4}
-    special: {name: Hurley Uppercut, type: uppercut}
-    finisher: {name: Sliotar From Above, template: giant, sprite: ball, text: "Over the bar!"}
+    special: {name: Speccy, type: uppercut}
+    finisher: {name: Torpedo, template: head_off, style: punt, text: "Straight through the big sticks!"}
     quotes: ["Mind your hurley next time!"]
     look: {skin: "#f1c6a6", hair: "#6a4428", style: spiky, top: "#2a8a4c", stripe: "#f2f2f2", sleeves: short, bottom: "#1f2f5a", legs: shorts, shoes: "#202020"}
 
@@ -96,8 +106,8 @@ fighters:
     group: 1
     height: 1.22
     stats: {speed: 4, power: 2, jump: 5}
-    special: {name: Cartwheel Kick, type: dash}
-    finisher: {name: Frog Spell, template: transform, sprite: frog, text: "Ribbit. Serves you right."}
+    special: {name: Allegro, type: swing, sprite: bow}
+    finisher: {name: Crescendo, template: explode, sprite: note, text: "That note was a bit sharp."}
     quotes: ["I won! Again! Write it down!"]
     look: {skin: "#f3cbad", hair: "#d6ad62", style: pony, top: "#e2609c", sleeves: short, bottom: "#4a3a8c", legs: trousers, shoes: "#e2609c"}
 
