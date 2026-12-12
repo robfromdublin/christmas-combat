@@ -96,6 +96,7 @@ fighters:
     special: {name: Spike, type: projectile, sprite: volleyball, speed: 4.5}
     finisher: {name: Ace, template: head_off, style: serve, text: "Didn't even touch the net."}
     quotes: ["That was so embarrassing. For you."]
+    art: art/saoirse/sheet.webp
     look: {skin: "#f3cbad", hair: "#8e5a32", style: long, top: "#6a4ab4", sleeves: long, bottom: "#222230", legs: trousers, shoes: "#f0f0f0"}
 
   - id: cillian
