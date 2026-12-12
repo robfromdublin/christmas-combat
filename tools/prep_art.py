@@ -3,6 +3,8 @@
 
   fighter <id>          private/raw/<id>/<pose>.(png|jpg|jpeg|webp)  ->  art/<id>/sheet.webp
                         and a check image at private/raw/<id>/preview.png
+  split <id> <file> <cols>x<rows> <pose,pose,...>
+                        a grid of poses in one image -> one private/raw/<id>/<pose>.png each ('-' = empty cell)
   item <file> <name>    one object on a green background             ->  art/items/<name>.webp
   stage <file> <name>   one background, cropped to 16:9             ->  art/stages/<name>.webp
 
@@ -33,9 +35,8 @@ def find(folder, stem):
     return None
 
 
-def cutout(path):
-    """Remove the plain background, keep the figure (and anything near it), crop to it."""
-    im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+def blobs(im):
+    """Background colour, soft alpha, and connected blobs on a coarse grid (labels, sizes, grid factor)."""
     h, w, _ = im.shape
     b = max(4, min(h, w) // 50)
     border = np.concatenate([im[:b].reshape(-1, 3), im[-b:].reshape(-1, 3), im[:, :b].reshape(-1, 3), im[:, -b:].reshape(-1, 3)])
@@ -62,6 +63,14 @@ def cutout(path):
                     lab[ny, nx] = n
                     q.append((ny, nx))
         sizes.append(size)
+    return bg, alpha, lab, sizes, f
+
+
+def cutout(path):
+    """Remove the plain background, keep the figure (and anything near it), crop to it."""
+    im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+    h, w, _ = im.shape
+    bg, alpha, lab, sizes, f = blobs(im)
     if len(sizes) == 1:
         raise SystemExit(f"{path.name}: no figure found. Is the background one plain colour?")
     big = max(sizes)
@@ -69,7 +78,7 @@ def cutout(path):
     dropped = 0
     for i, s in enumerate(sizes[1:], 1):
         ys, xs = np.nonzero(lab == i)
-        in_corner = ys.min() > small.shape[0] * 0.85 and xs.min() > small.shape[1] * 0.85
+        in_corner = ys.min() > lab.shape[0] * 0.85 and xs.min() > lab.shape[1] * 0.85
         # Props (a ball, a cup) are small; a second figure (an opponent Gemini added) is not.
         second_figure = s != big and s >= big * 0.3
         dropped += second_figure
@@ -154,6 +163,62 @@ def fighter(fid):
     print(f"Then add to roster.yaml under {fid}:  art: art/{fid}/sheet.webp")
 
 
+def split(fid, src, layout, poses):
+    """Cut a grid image (several poses in one Gemini image) into one file per pose.
+    Each blob goes to the grid cell its centre is in; '-' marks an empty cell. If the grid has an idle,
+    every pose is scaled so that idle matches the existing idle.png (the grids come out at different sizes)."""
+    raw = ROOT / "private" / "raw" / fid
+    src = Path(src)
+    cols, rows = (int(v) for v in layout.lower().split("x"))
+    poses = poses.split(",")
+    im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
+    h, w, _ = im.shape
+    bg, alpha, lab, sizes, f = blobs(im)
+    if len(sizes) == 1:
+        raise SystemExit(f"{src.name}: no figures found. Is the background one plain colour?")
+    big = max(sizes)
+    cells = {}
+    for i, n in enumerate(sizes[1:], 1):
+        if n < big * 0.01:
+            continue
+        ys, xs = np.nonzero(lab == i)
+        c = min(cols - 1, int(xs.mean() * f / (w / cols))) + cols * min(rows - 1, int(ys.mean() * f / (h / rows)))
+        cells.setdefault(c, []).append(i)
+    crops = {}
+    for c, ids in sorted(cells.items()):
+        pose = poses[c] if c < len(poses) else "-"
+        if pose == "-":
+            continue
+        m = np.kron(np.isin(lab, ids), np.ones((f, f), bool))
+        full = np.zeros((h, w), bool)
+        full[: m.shape[0], : m.shape[1]] = m
+        ys, xs = np.nonzero(full)
+        pad = 3 * f
+        y0, y1, x0, x1 = max(0, ys.min() - pad), min(h, ys.max() + pad), max(0, xs.min() - pad), min(w, xs.max() + pad)
+        out = np.where(full[..., None], im, bg)[y0:y1, x0:x1]
+        fig_h = ys.max() - ys.min() + 1
+        crops[pose] = (Image.fromarray(out.astype(np.uint8)), fig_h)
+    missing = [p for p in poses if p != "-" and p not in crops]
+    if missing:
+        print(f"  No figure found for: {', '.join(missing)}. Check the grid layout ({layout}) and order.")
+    s = 1.0
+    if "idle" in crops:
+        old = find(raw, "idle")
+        if old:
+            s = cutout(old).height / crops["idle"][1]
+        else:
+            print("  No idle.png yet: using this grid's idle.")
+    raw.mkdir(parents=True, exist_ok=True)
+    for pose, (img, _) in crops.items():
+        if pose == "idle" and find(raw, "idle"):
+            continue
+        if s != 1:
+            img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
+        img.save(raw / f"{pose}.png")
+        print(f"  {pose:9} -> {(raw / (pose + '.png')).relative_to(ROOT)}")
+    print(f"Done. Now run:  .venv/bin/python tools/prep_art.py fighter {fid}")
+
+
 def item(src, name):
     img = cutout(Path(src))
     img.thumbnail((256, 256), Image.LANCZOS)
@@ -183,6 +248,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["fighter"] and len(a) == 2:
         fighter(a[1])
+    elif a[:1] == ["split"] and len(a) == 5:
+        split(a[1], a[2], a[3], a[4])
     elif a[:1] == ["item"] and len(a) == 3:
         item(a[1], a[2])
     elif a[:1] == ["stage"] and len(a) == 3:

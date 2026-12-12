@@ -81,6 +81,35 @@ def main(fid, magenta):
                    sp_look if f == "special" else fin_look, d)
         out += [f"## {f}.png", "", f"{prefix.replace('[POSE]', d).replace('**', '')}", ""]
 
+    # Quick mode: the same poses as two grids, so a fighter takes 3 prompts instead of 12.
+    desc = {"idle": "standing in a fighting stance, exactly like the first image"}
+    for f, d in poses:
+        d = d.replace("**", "")
+        for k, v in fills.items():
+            d = d.replace(k, v)
+        desc[f] = re.sub(r"\[one line on what it looks like\]", sp_look if f == "special" else fin_look, d)
+    grids = [("grid_a", 4, 2, "idle walk crouch jump punch kick block hit".split()),
+             ("grid_b", 3, 2, "idle special win finisher down -".split())]
+    out += ["---", "", "# QUICK MODE: 3 prompts instead of 12", "",
+            "Send the idle prompt above first and get it right. Then, in the same chat, send these two.", ""]
+    for name, cols, rows, order in grids:
+        n = sum(p != "-" for p in order)
+        rows_txt = []
+        for r in range(rows):
+            cells = order[r * cols:(r + 1) * cols]
+            items = [f"{r * cols + i + 1}) " + ("leave this space empty" if p == "-" else desc[p]) for i, p in enumerate(cells)]
+            rows_txt.append(("Top" if r == 0 else "Bottom") + " row, left to right: " + "; ".join(items) + ".")
+        g = (f"Same character, same outfit, same art style. Now draw a pose sheet: this character {n} times in a grid "
+             f"of {cols} columns and {rows} rows, evenly spaced, every figure the same size and whole body visible, "
+             f"all facing RIGHT, clearly separated with plenty of empty background between them, never touching or "
+             f"overlapping. Only this one character: no opponents, no other people. No text, numbers, labels, grid "
+             f"lines or borders. {bg} " + " ".join(rows_txt))
+        out += [f"## {name}.png  ({cols}x{rows})", "", g, "",
+                f"Save as private/raw/{fid}/{name}.png, then:", "",
+                f"    .venv/bin/python tools/prep_art.py split {fid} private/raw/{fid}/{name}.png {cols}x{rows} {','.join(order)}", ""]
+    out += [f"Then: .venv/bin/python tools/prep_art.py fighter {fid}  and check preview.png. "
+            "Redo any bad pose with its single prompt above.", ""]
+
     text = "\n".join(out)
     dest = ROOT / "private" / "raw" / fid / "prompts.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
