@@ -12,6 +12,7 @@ Fighter poses (one image each, character facing right, plain green background):
   idle walk crouch jump punch kick block hit down special win finisher
 Missing poses fall back to idle. Optional fixes in private/raw/<id>/adjust.yaml, e.g.
   kick: {scale: 1.05, dx: -20, flip: true}
+  no_green: true      # nothing the character wears is green, so remove all green tint (thin props, loose hair)
 Run with the project venv:  .venv/bin/python tools/prep_art.py fighter rob
 """
 import sys
@@ -66,7 +67,7 @@ def blobs(im):
     return bg, alpha, lab, sizes, f
 
 
-def cutout(path):
+def cutout(path, no_green=False):
     """Remove the plain background, keep the figure (and anything near it), crop to it."""
     im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     h, w, _ = im.shape
@@ -90,6 +91,13 @@ def cutout(path):
     full = np.zeros((h, w), bool)
     full[: mask.shape[0], : mask.shape[1]] = mask
     alpha = alpha * full
+
+    if no_green:  # nothing green in the figure: any green is background showing through
+        cap = np.maximum(im[..., 0], im[..., 2])
+        through = np.clip((im[..., 1] - cap) / max(1, bg[1] - max(bg[0], bg[2])), 0, 1)
+        alpha = np.minimum(alpha, np.clip((1 - through) / 0.9, 0, 1))
+        im[..., 1] = np.minimum(im[..., 1], cap)
+        im = np.clip(im / np.maximum(1 - through, 0.2)[..., None], 0, 255)
 
     # Remove background colour bleeding into the edges.
     edge = alpha < 0.99
@@ -121,12 +129,13 @@ def fighter(fid):
         raise SystemExit(f"Need at least {raw}/idle.png")
     adj = yaml.safe_load((raw / "adjust.yaml").read_text()) if (raw / "adjust.yaml").exists() else {}
     adj = adj or {}
-    base = cutout(idle)
+    no_green = bool(adj.get("no_green"))
+    base = cutout(idle, no_green)
     k = STAND_H / base.height
     sheet = Image.new("RGBA", (CELL * 4, CELL * 3))
     for i, pose in enumerate(POSES):
         src = find(raw, pose)
-        img = cutout(src) if src and pose != "idle" else base
+        img = cutout(src, no_green) if src and pose != "idle" else base
         a = adj.get(pose) or {}
         if a.get("flip"):
             img = img.transpose(Image.FLIP_LEFT_RIGHT)

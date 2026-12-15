@@ -183,6 +183,7 @@ fighters:
     special: {name: Gingerbread Man, type: projectile, sprite: gingerbread}
     finisher: {name: Silent But Deadly, template: gas, text: "Who did that?!"}
     quotes: ["Can I have another biscuit now?"]
+    art: art/fintan/sheet.webp
     look: {skin: "#f3cbad", hair: "#8a6038", style: buzz, top: "#e2c02e", sleeves: short, bottom: "#2a6a4a", legs: shorts, shoes: "#2a2a2a"}
 
   - id: david
