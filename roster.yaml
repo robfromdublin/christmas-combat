@@ -162,6 +162,7 @@ fighters:
     special: {name: Bar Path, type: swing, sprite: barbell}
     finisher: {name: Clean and Jerk, template: throw, style: press, text: "Good lift! Three white lights."}
     quotes: ["GG. Easy."]
+    art: art/oliver/sheet.webp
     look: {skin: "#f1c6a6", hair: "#5a3a22", style: short, top: "#26262e", sleeves: long, bottom: "#3b5d8f", legs: trousers, shoes: "#d03a3a"}
 
   - id: ruairi
