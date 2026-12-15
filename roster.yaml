@@ -39,7 +39,12 @@ stages:
   - {builtin: front_room}
   - {builtin: garden}
   - {builtin: seaside}
-  # - {name: "Grannie's Front Room", image: art/stages/front-room.webp}
+  - {name: The Red Brick House, image: art/stages/red-brick-house.webp}
+  - {name: The White House, image: art/stages/white-house.webp}
+  - {name: The Pizza Shop, image: art/stages/pizza-shop.webp}
+  - {name: The Stable Yard, image: art/stages/stable-yard.webp}
+  - {name: The Pool, image: art/stages/pool-day.webp}
+  - {name: The Pool at Night, image: art/stages/pool-night.webp}
 
 fighters:
   - id: grandad
