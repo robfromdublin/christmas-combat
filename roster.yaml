@@ -190,6 +190,7 @@ fighters:
     special: {name: Pizza Delivery, type: projectile, sprite: pizza}
     finisher: {name: Pizza Cutter, template: head_off, style: throw, sprite: pizza, text: "Slice of the day."}
     quotes: ["Who wants a burger? Well done. Like you."]
+    art: art/david/sheet.webp
     look: {skin: "#eec0a0", hair: "#2c1c12", style: short, beard: stub, glasses: true, top: "#4a7ab2", sleeves: short, bottom: "#a8915e", legs: trousers, shoes: "#4a2e1a"}
 
   - id: amanda
