@@ -13,6 +13,7 @@ Fighter poses (one image each, character facing right, plain green background):
 Missing poses fall back to idle. Optional fixes in private/raw/<id>/adjust.yaml, e.g.
   kick: {scale: 1.05, dx: -20, flip: true}
   no_green: true      # nothing the character wears is green, so remove all green tint (thin props, loose hair)
+  no_green: 15        # same, but keep faint green up to this strength (dark green trim on a kit)
 Run with the project venv:  .venv/bin/python tools/prep_art.py fighter rob
 """
 import sys
@@ -67,7 +68,7 @@ def blobs(im):
     return bg, alpha, lab, sizes, f
 
 
-def cutout(path, no_green=False):
+def cutout(path, no_green=None):
     """Remove the plain background, keep the figure (and anything near it), crop to it."""
     im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     h, w, _ = im.shape
@@ -92,8 +93,8 @@ def cutout(path, no_green=False):
     full[: mask.shape[0], : mask.shape[1]] = mask
     alpha = alpha * full
 
-    if no_green:  # nothing green in the figure: any green is background showing through
-        cap = np.maximum(im[..., 0], im[..., 2])
+    if no_green is not None:  # any green stronger than this is background showing through
+        cap = np.maximum(im[..., 0], im[..., 2]) + no_green
         through = np.clip((im[..., 1] - cap) / max(1, bg[1] - max(bg[0], bg[2])), 0, 1)
         alpha = np.minimum(alpha, np.clip((1 - through) / 0.9, 0, 1))
         im[..., 1] = np.minimum(im[..., 1], cap)
@@ -129,7 +130,9 @@ def fighter(fid):
         raise SystemExit(f"Need at least {raw}/idle.png")
     adj = yaml.safe_load((raw / "adjust.yaml").read_text()) if (raw / "adjust.yaml").exists() else {}
     adj = adj or {}
-    no_green = bool(adj.get("no_green"))
+    no_green = adj.get("no_green") or None
+    if no_green is True:
+        no_green = 0
     base = cutout(idle, no_green)
     k = STAND_H / base.height
     sheet = Image.new("RGBA", (CELL * 4, CELL * 3))

@@ -173,6 +173,7 @@ fighters:
     special: {name: Volley, type: projectile, sprite: ball}
     finisher: {name: Top Corner, template: head_off, style: shot, sprite: ball, text: "Get in!"}
     quotes: ["Top bins! Did you see that?"]
+    art: art/ruairi/sheet.webp
     look: {skin: "#f3cbad", hair: "#b0602a", style: spiky, top: "#c43030", stripe: "#f2f2f2", sleeves: short, bottom: "#f2f2f2", legs: shorts, shoes: "#202020"}
 
   - id: fintan
