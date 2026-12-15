@@ -201,6 +201,7 @@ fighters:
     special: {name: Sketch, type: projectile, sprite: pencil, speed: 5}
     finisher: {name: Rubbed Out, template: pin, sprite: pencil, text: "Back to the drawing board."}
     quotes: ["Shoes on, coats on, we are LEAVING."]
+    art: art/amanda/sheet.webp
     look: {skin: "#f0c4a2", hair: "#4a2c1a", style: pony, top: "#e2705e", sleeves: short, bottom: "#2b3552", legs: trousers, shoes: "#f0f0f0"}
 
   - id: malachy
