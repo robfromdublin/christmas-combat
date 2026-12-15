@@ -34,11 +34,8 @@
 #                   club trowel shovel barbell volleyball footy bow note owl rugby gingerbread pizza pencil dino
 
 # Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
-# (builtin: front_room | garden | seaside). Swap the built-ins for images as you make them.
+# (builtin: front_room | garden | seaside). The first one is also the title screen background.
 stages:
-  - {builtin: front_room}
-  - {builtin: garden}
-  - {builtin: seaside}
   - {name: The Red Brick House, image: art/stages/red-brick-house.webp}
   - {name: The White House, image: art/stages/white-house.webp}
   - {name: The Pizza Shop, image: art/stages/pizza-shop.webp}
@@ -217,6 +214,7 @@ fighters:
     special: {name: "Rawr!", type: projectile, sprite: dino}
     finisher: {name: Jurassic Snack, template: chomp, sprite: dino, text: "RAWRRR!"}
     quotes: ["NO! I'M NOT TIRED!"]
+    art: art/malachy/sheet.webp
     look: {skin: "#f5cfb2", hair: "#7a5030", style: spiky, top: "#5aa64a", sleeves: short, bottom: "#2f4a78", legs: shorts, shoes: "#d03a3a"}
 
   - id: senan
