@@ -225,4 +225,5 @@ fighters:
     special: {name: Nappy Bomb, type: lob, sprite: nappy}
     finisher: {name: Code Brown, template: head_off, style: throw, sprite: nappy, text: "Who needs changing now?"}
     quotes: ["Ba ba ba! (Translation: you lose.)"]
+    art: art/senan/sheet.webp
     look: {skin: "#f6d2b6", hair: "#c89a60", style: tuft, top: "#8cc2e2", sleeves: long, bottom: "#f6f6f6", legs: nappy, shoes: "#f6d2b6"}
