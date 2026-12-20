@@ -142,6 +142,7 @@ fighters:
     special: {name: Daily Lesson, type: projectile, sprite: owl}
     finisher: {name: "¡Adiós!", template: head_off, style: throw, sprite: owl, text: "Your streak has ended."}
     quotes: ["I'm not angry. I'm just disappointed."]
+    art: art/emily/sheet.webp
     look: {skin: "#f0c4a2", hair: "#c69a58", style: bob, top: "#2a8a8e", sleeves: short, bottom: "#2f4a78", legs: trousers, shoes: "#a03a3a"}
 
   - id: dale
