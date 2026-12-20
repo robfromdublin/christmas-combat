@@ -152,6 +152,7 @@ fighters:
     special: {name: Spin Pass, type: projectile, sprite: rugby, speed: 4}
     finisher: {name: Try Time, template: head_off, style: tackle, text: "And he goes over for the try!"}
     quotes: ["There's a few screws left over. That's normal."]
+    art: art/dale/sheet.webp
     look: {skin: "#e9bb98", hair: "#3a2a1c", style: buzz, beard: full, beard_colour: "#4a3020", top: "#6a6a74", sleeves: short, bottom: "#2f3f5f", legs: trousers, shoes: "#5a3a1e"}
 
   - id: oliver
