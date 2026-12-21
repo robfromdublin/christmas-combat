@@ -1,4 +1,4 @@
-# Mortal Holmesbat
+# Christmas Combat
 
 A browser fighting game starring the family. No build step and no installs: plain HTML and JavaScript.
 
@@ -17,8 +17,14 @@ python3 -m http.server
 |---|---|---|---|---|
 | Player 1 | W A S D | F | G | H |
 | Player 2 | Arrows | K | L | ; |
+| Controller | D-pad or left stick | X or LB | A or LT | B, Y, RB or RT |
 
-Hold back to block, down to duck. Gamepads and touch screens work too.
+Hold back to block, down to duck. Touch screens work too.
+
+Controllers: press any button to wake them. In a 2-player game the first is Player 1 and the second is Player 2; against the CPU any of them works.
+In menus A or Start confirms and B goes back. Back/Select returns to the title screen, like Esc.
+On PlayStation pads read X as Square, A as Cross, B as Circle and Y as Triangle.
+
 Win the match, then press special when it says FINISH HIM to perform your finisher.
 
 ## Files

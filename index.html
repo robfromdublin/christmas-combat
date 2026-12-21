@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mortal Holmesbat</title>
+<title>Christmas Combat</title>
 <meta name="claude:search" content="A retro arcade 2D fighting game played in the browser, with a family as the fighters, from grandparents down to a baby. Pick a fighter and battle the computer or a friend on one keyboard, touch screen or gamepad, using punches, kicks, blocks, a special move each and a comic finishing move. Beat-'em-up in the style of classic 16-bit fighting games.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,13 +30,13 @@ body.touch #wrap{padding:0}
 @media (prefers-reduced-motion:reduce){#cab{box-shadow:none}}
 </style></head><body>
 <div id="wrap">
- <div id="cab"><canvas id="c" aria-label="Mortal Holmesbat game screen"></canvas>
+ <div id="cab"><canvas id="c" aria-label="Christmas Combat game screen"></canvas>
   <div id="touch" hidden>
    <div class="pad dp"><button data-b="u">▲</button><button data-b="l">◀</button><button data-b="r">▶</button><button data-b="d">▼</button></div>
    <div class="pad ab"><button data-b="p">P</button><button data-b="k">K</button><button data-b="s">S</button></div>
   </div>
  </div>
- <div id="help"><b>P1</b> W A S D move · F punch · G kick · H special &nbsp; <b>P2</b> arrows · K punch · L kick · ; special<br>Hold back to block · Down to duck · Special on a dazed opponent to finish them · Enter confirm · Esc menu</div>
+ <div id="help"><b>P1</b> W A S D move · F punch · G kick · H special &nbsp; <b>P2</b> arrows · K punch · L kick · ; special<br><b>Controller</b> D-pad or stick move · X punch · A kick · B special · Back menu<br>Hold back to block · Down to duck · Special on a dazed opponent to finish them · Enter confirm · Esc menu</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
 <script>
@@ -292,18 +292,34 @@ const keys={},vk={},BTN=['l','r','u','d','p','k','s'];
 const KM=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF','Enter'],k:['KeyG'],s:['KeyH']},
           {l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['KeyK'],k:['KeyL'],s:['Semicolon']}];
 const GK=new Set(Object.values(KM[0]).flat().concat(Object.values(KM[1]).flat(),['Space']));
-addEventListener('keydown',e=>{unlock();keys[e.code]=1;if(GK.has(e.code))e.preventDefault();if(e.code=='Escape')toTitle()});
+addEventListener('keydown',e=>{unlock();padUI=false;keys[e.code]=1;if(GK.has(e.code))e.preventDefault();if(e.code=='Escape')toTitle()});
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const prev=[{},{}];
-const pad=i=>(navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[])[i];
+// Controllers. Buttons by position: a bottom, b right, x left, y top. Browsers put known pads in the 'standard' order;
+// others arrive in the driver's own order, recognised here by how many buttons they have.
+const LAY={std:{a:0,b:1,x:2,y:3,lb:4,rb:5,lt:6,rt:7,back:8,start:9,dp:[12,13,14,15]},
+ android:{a:0,b:1,x:3,y:4,lb:6,rb:7,lt:8,rt:9,back:10,start:11,hat:6},xpad:{a:0,b:1,x:2,y:3,lb:4,rb:5,back:6,start:7,hat:6},
+ dinput:{x:0,a:1,b:2,y:3,lb:4,rb:5,lt:6,rt:7,back:8,start:9,hat:4}};
+const layout=g=>g.mapping=='standard'?LAY.std:g.buttons.length>=15?LAY.android:g.buttons.length==11?LAY.xpad:LAY.dinput;
+const pads=()=>navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g&&g.connected!==false&&g.buttons.length>3):[];
+let padUI=false,padBack=false;
+function readPad(g,h){
+ const L=layout(g),B=k=>!!(g.buttons[L[k]]&&g.buttons[L[k]].pressed),D=n=>!!(L.dp&&g.buttons[L.dp[n]]&&g.buttons[L.dp[n]].pressed),
+  A=n=>g.axes[n]||0,hx=L.hat?A(L.hat):0,hy=L.hat?A(L.hat+1):0;
+ const q={u:D(0)||A(1)<-.6||hy<-.5,d:D(1)||A(1)>.6||hy>.5,l:D(2)||A(0)<-.5||hx<-.5,r:D(3)||A(0)>.5||hx>.5,
+  p:B('x')||B('lb'),k:B('a')||B('lt'),s:B('b')||B('y')||B('rb')||B('rt'),ok:B('a')||B('start'),no:B('b')};
+ for(const k in q)if(q[k]){h[k]=true;padUI=true;unlock()}}
+// p/k/s are the fighting buttons; ok/no are confirm and back in the menus.
+const ALL=[...BTN,'ok','no'];
 function readIn(i,merge){
  const h={};for(const b of BTN)h[b]=KM[i][b].some(c=>keys[c])||(merge&&KM[1][b].some(c=>keys[c]))||(i==0&&!!vk[b]);
- const gp=pad(i)||(merge?pad(1):null);
- if(gp){const B=n=>gp.buttons[n]&&gp.buttons[n].pressed,ax=gp.axes;
-  h.l=h.l||B(14)||ax[0]<-.5;h.r=h.r||B(15)||ax[0]>.5;h.u=h.u||B(12)||ax[1]<-.6;h.d=h.d||B(13)||ax[1]>.6;
-  h.p=h.p||B(2)||B(9);h.k=h.k||B(0);h.s=h.s||B(1)||B(3)}
- const r={...h};for(const b of BTN)r['p'+b]=h[b]&&!prev[i][b];prev[i]=h;return r}
+ h.ok=h.p;h.no=h.k;
+ // With one human playing, every controller works; with two, the first is P1 and the second P2.
+ const gs=pads();(merge?gs:gs.slice(i,i+1)).forEach(g=>readPad(g,h));
+ const r={...h};for(const b of ALL)r['p'+b]=h[b]&&!prev[i][b];prev[i]=h;return r}
+// Back/Select on any controller does what Esc does.
+function padMenu(){const b=pads().some(g=>{const k=g.buttons[layout(g).back];return k&&k.pressed});if(b&&!padBack)toTitle();padBack=b}
 const tc=document.getElementById('touch');
 if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches){tc.hidden=false;document.body.classList.add('touch')}
 tc.querySelectorAll('button').forEach(b=>{const k=b.dataset.b,on=v=>e=>{e.preventDefault();unlock();vk[k]=v;b.classList.toggle('on',!!v)};
@@ -700,15 +716,15 @@ function annDraw(){const a=G.ann;if(!a||a.t>100)return;const sc=a.t<6?1+(6-a.t)*
 const MENU=()=>['1 PLAYER VS CPU','2 PLAYERS','CPU: '+DIFF[G.diff].n];
 function titleStep(){const i=readIn(0,true);readIn(1);
  if(i.pu||i.pd){G.menu=(G.menu+(i.pd?1:2))%3;sfx('sel')}
- if(G.menu==2&&(i.pl||i.pr||i.pp)){G.diff=(G.diff+(i.pl?2:1))%3;sfx('sel')}
- else if(i.pp){G.mode=G.menu+1;sel={c:[0,Math.min(5,ROSTER.length-1)],done:[0,0],go:0};G.scr='select';sfx('ok')}}
+ if(G.menu==2&&(i.pl||i.pr||i.pok)){G.diff=(G.diff+(i.pl?2:1))%3;sfx('sel')}
+ else if(i.pok){G.mode=G.menu+1;sel={c:[0,Math.min(5,ROSTER.length-1)],done:[0,0],go:0};G.scr='select';sfx('ok')}}
 function titleDraw(){bg(STAGES[0],'#0c0614b0');
  const n=ROSTER.length,gap=(W-24)/Math.max(1,n-1);
  ROSTER.forEach((f,i)=>drawSpr(f,'idle'+((G.t+i*7)/24&1),12+i*gap,GY+8,1));
  const wob=Math.sin(G.t*.05)*1.5;
- txt('MORTAL',W/2,14+wob,16,'#ff7a2a','center','#5a1020');
- for(const[d,c]of[[3,'#5a1020'],[2,'#a01e1a'],[1,'#ff7a2a']])txt('HOLMESBAT',W/2+d,34+d+wob,32,c,'center','#0000');
- txt('HOLMESBAT',W/2,34+wob,32,'#ffd23a','center','#0000');
+ txt('CHRISTMAS',W/2,14+wob,16,'#ff7a2a','center','#5a1020');
+ for(const[d,c]of[[3,'#5a1020'],[2,'#a01e1a'],[1,'#ff7a2a']])txt('COMBAT',W/2+d,34+d+wob,32,c,'center','#0000');
+ txt('COMBAT',W/2,34+wob,32,'#ffd23a','center','#0000');
  txt('A FAMILY FIGHTING GAME',W/2,74,8,'#f3e9d2','center');
  MENU().forEach((m,k)=>{const y=94+k*14,on=G.menu==k;if(on)R(cx,W/2-86,y-3,172,13,'#a01e1a');txt((on?'> ':'')+m,W/2,y,8,on?'#fff':'#b9a6d0','center')});
 }
@@ -720,9 +736,9 @@ function selStep(){const ins=[readIn(0,G.mode==1),readIn(1)];
    if(a===b)b=Object.assign({},b,{top:rot(b.top),bot:rot(b.bot),top2:b.top2&&rot(b.top2),spr:null,alt:1});startMatch(a,b)}return}
  for(const s of G.mode==1?[sel.done[0]?1:0]:[0,1]){const i=G.mode==1?ins[0]:ins[s];
   if(!sel.done[s]){const n=moveC(sel.c[s],i);if(n!=sel.c[s]){sel.c[s]=n;sfx('sel')}
-   if(i.pp){sel.done[s]=1;sfx('ok')}
-   else if(i.pk){if(G.mode==1&&s==1)sel.done[0]=0;else if(s==0)toTitle()}}
-  else if(i.pk&&G.mode==2)sel.done[s]=0}
+   if(i.pok){sel.done[s]=1;sfx('ok')}
+   else if(i.pno){if(G.mode==1&&s==1)sel.done[0]=0;else if(s==0)toTitle()}}
+  else if(i.pno&&G.mode==2)sel.done[s]=0}
  if(sel.done[0]&&sel.done[1])sel.go=1}
 function selDraw(){R(cx,0,0,W,H,'#1d1030');for(let x=-H;x<W;x+=24){cx.fillStyle='#24143a';for(let y=0;y<H;y++)cx.fillRect(x+y,y,12,1)}
  const one=G.mode==1,N=ncell(),rows=Math.ceil(N/COLS);
@@ -739,16 +755,16 @@ function selDraw(){R(cx,0,0,W,H,'#1d1030');for(let x=-H;x<W;x+=24){cx.fillStyle=
   if(f){drawSpr(f,sel.done[s]?'win':'idle'+((G.t+s*11)/22&1),sx,212,s?-1:1,2);
    txt(f.first,tx,iy+s*24,8,col,al);txt(f.sp.n,tx,iy+s*24+11,8,'#f3e9d2',al)}
   else{txt('?',sx,140,32,col,'center');txt('RANDOM',tx,iy+s*24,8,col,al)}});
- txt('PUNCH: PICK   KICK: BACK',W/2,H-12,8,'#b9a6d0','center');
+ txt(padUI?'A: PICK   B: BACK':'PUNCH: PICK   KICK: BACK',W/2,H-12,8,'#b9a6d0','center');
 }
 function resStep(){const i=readIn(0,G.mode==1),j=readIn(1);if(G.t<40)return;
- if(i.pp||(G.mode==2&&j.pp)){startMatch(F[0].def,F[1].def);sfx('ok')}else if(i.pk||(G.mode==2&&j.pk)){G.scr='select';sel.done=[0,0];sel.go=0;sfx('sel')}}
+ if(i.pok||(G.mode==2&&j.pok)){startMatch(F[0].def,F[1].def);sfx('ok')}else if(i.pno||(G.mode==2&&j.pno)){G.scr='select';sel.done=[0,0];sel.go=0;sfx('sel')}}
 function resDraw(){bg(stage,'#0c0614c0');const w=G.win,l=F[1-w.side];
  if(!G.quote)G.quote=w.def.quotes[rnd(w.def.quotes.length)];
  drawSpr(w.def,'win',96,206,1,3);drawSpr(l.def,'hit',170,206,-1,1,1);
  txt(w.def.first,250,40,8,'#ffd23a','center');txt('WINS!',250,54,16,'#fff','center');
  wrap('"'+G.quote+'"',16).forEach((s,k)=>txt(s,250,86+k*13,8,'#f3e9d2','center'));
- if(G.t>40){txt('PUNCH: REMATCH',250,170,8,'#b9a6d0','center');txt('KICK: NEW FIGHTERS',250,184,8,'#b9a6d0','center')}}
+ if(G.t>40){txt(padUI?'A: REMATCH':'PUNCH: REMATCH',250,170,8,'#b9a6d0','center');txt(padUI?'B: NEW FIGHTERS':'KICK: NEW FIGHTERS',250,184,8,'#b9a6d0','center')}}
 function fightDraw(){const sx=shake?rnd(5)-2:0,sy=shake?rnd(3)-1:0;if(shake)shake--;
  cx.save();cx.translate(sx,sy);bg(stage);if(G.phase=='fx')fxDraw();
  const ord=F[0].state=='attack'||F[0].state=='special'||F[0].state=='fin'?[F[1],F[0]]:F;ord.forEach(drawF);
@@ -762,7 +778,7 @@ function loadDraw(){R(cx,0,0,W,H,'#140c1e');
  else txt('LOADING...',W/2,100,8,'#f3e9d2','center')}
 
 // ================= MAIN LOOP =================
-function step(){G.t++;if(G.scr=='title')titleStep();else if(G.scr=='select')selStep();else if(G.scr=='fight')fightStep();else if(G.scr=='result')resStep()}
+function step(){G.t++;padMenu();if(G.scr=='title')titleStep();else if(G.scr=='select')selStep();else if(G.scr=='fight')fightStep();else if(G.scr=='result')resStep()}
 function draw(){cx.setTransform(S,0,0,S,0,0);cx.imageSmoothingEnabled=false;
  ({title:titleDraw,select:selDraw,fight:fightDraw,result:resDraw,loading:loadDraw})[G.scr]()}
 let acc=0,last=performance.now();
