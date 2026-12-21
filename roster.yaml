@@ -57,7 +57,7 @@ fighters:
     stats: {speed: 1, power: 4, jump: 1}
     special: {name: "Fore!", type: swing, sprite: club}
     finisher: {name: Hole in One, template: head_off, style: strike, sprite: club, text: "Back to the clubhouse."}
-    quotes: ["In my day we didn't have special moves. We had manners."]
+    quotes: ["Quick hit down the 19th hole?"]
     look: {skin: "#efc4a4", hair: "#dedbd4", style: bald, beard: mous, beard_colour: "#dedbd4", glasses: true, top: "#8a6a48", sleeves: long, bottom: "#55555f", legs: trousers, shoes: "#3b2a1e"}
     art: art/grandad/sheet.webp
     head: [262, 125, 340, 125, 340, 198, 318, 216, 290, 214, 272, 190, 262, 185]
@@ -69,7 +69,7 @@ fighters:
     height: 1.60
     stats: {speed: 1, power: 4, jump: 1}
     special: {name: Weeding Out, type: swing, sprite: trowel}
-    finisher: {name: Deadheading, template: head_off, style: strike, sprite: shovel, text: "Snip, snip, dear."}
+    finisher: {name: Deadheading, template: head_off, style: strike, sprite: shovel, text: "How's this for a nice thriller?!"}
     quotes: ["Now sit down and I'll put the kettle on."]
     look: {skin: "#f2c9ab", hair: "#3a2a24", style: curly, glasses: true, top: "#a2649e", sleeves: long, bottom: "#4e4466", legs: skirt, shoes: "#5a2a3a"}
     art: art/grannie/sheet.webp
@@ -82,7 +82,7 @@ fighters:
     stats: {speed: 2, power: 3, jump: 3}
     special: {name: Top Bins, type: projectile, sprite: ball, pose: kick}
     finisher: {name: Back of the Net, template: head_off, sprite: ball, text: "He shoots... HE SCORES!"}
-    quotes: ["Why did the fighter bring a ladder? To reach the next level."]
+    quotes: ["Don't make me do the rat face!"]
     look: {skin: "#eec0a0", hair: "#5a3a24", style: short, beard: stub, glasses: false, top: "#2c4c80", sleeves: short, bottom: "#3b5d8f", legs: trousers, shoes: "#e8e8e8"}
     art: art/rob/sheet.webp
     head: [205, 120, 292, 120, 292, 190, 276, 204, 245, 203, 228, 200, 205, 195]
@@ -118,7 +118,7 @@ fighters:
     stats: {speed: 4, power: 2, jump: 4}
     special: {name: Drop Punt, type: projectile, sprite: footy, pose: kick, speed: 4}
     finisher: {name: Torpedo, template: head_off, style: punt, text: "Straight through the big sticks!"}
-    quotes: ["Mind your hurley next time!"]
+    quotes: ["I have too much aura!"]
     art: art/cillian/sheet.webp
     head: [285, 120, 385, 120, 385, 205, 355, 219, 335, 218, 312, 219, 292, 212, 285, 200]
     look: {skin: "#f1c6a6", hair: "#6a4428", style: spiky, top: "#2a8a4c", stripe: "#f2f2f2", sleeves: short, bottom: "#1f2f5a", legs: shorts, shoes: "#202020"}
@@ -166,7 +166,7 @@ fighters:
     stats: {speed: 2, power: 4, jump: 2}
     special: {name: Spin Pass, type: projectile, sprite: rugby, speed: 4}
     finisher: {name: Try Time, template: head_off, style: tackle, text: "And he goes over for the try!"}
-    quotes: ["There's a few screws left over. That's normal."]
+    quotes: ["Swing low sweet chariot!"]
     art: art/dale/sheet.webp
     head: [205, 120, 295, 120, 292, 188, 276, 212, 262, 221, 235, 214, 205, 190]
     look: {skin: "#e9bb98", hair: "#3a2a1c", style: buzz, beard: full, beard_colour: "#4a3020", top: "#6a6a74", sleeves: short, bottom: "#2f3f5f", legs: trousers, shoes: "#5a3a1e"}
@@ -214,7 +214,7 @@ fighters:
     stats: {speed: 2, power: 3, jump: 3}
     special: {name: Pizza Delivery, type: projectile, sprite: pizza}
     finisher: {name: Pizza Cutter, template: head_off, style: throw, sprite: pizza, text: "Slice of the day."}
-    quotes: ["Who wants a burger? Well done. Like you."]
+    quotes: ["Beats mince, carrots and potatoes!"]
     art: art/david/sheet.webp
     head: [282, 120, 372, 120, 372, 202, 345, 203, 335, 199, 315, 202, 292, 200, 282, 190]
     look: {skin: "#eec0a0", hair: "#2c1c12", style: short, beard: stub, glasses: true, top: "#4a7ab2", sleeves: short, bottom: "#a8915e", legs: trousers, shoes: "#4a2e1a"}
