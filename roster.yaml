@@ -7,7 +7,8 @@
 #          projectiles and lobs use a sprite (built-in) or image (PNG path).
 #          swing: steps in and swings the sprite (club, trowel...). A sprite on an uppercut is held in the hand.
 #          (Fighters with image art show the weapon in their own special.png, so the sprite isn't drawn for them.)
-#          optional: speed (default 3.4), low: true (slides along the floor; jump it).
+#          optional: speed (default 3.4), low: true (slides along the floor; jump it),
+#          pose: kick | throw (projectiles: use the kick or overarm throw poses instead of the special one).
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
 #          template: rain | giant | shrink | send_to_bed | transform | head_off | throw | explode
 #          head_off: the loser's head comes clean off (no blood). style:
@@ -16,7 +17,8 @@
 #            serve  pulls the head off, tosses it up and serves it off the screen
 #            punt   pulls the head off, drops it and punts it off the top of the screen
 #          throw: lifts the loser onto their shoulders, two squats, then throws them.
-#          explode: the sprite (e.g. note) flies at the loser, who shakes and bursts into pieces. Confetti, no blood.
+#          explode: the sprite (e.g. note) flies at the loser's head, which shakes, swells and bursts. Confetti, no blood.
+#            frames: optional strip of 6 square cells for the winner, one per point of the bow stroke.
 #          head_off styles also: throw (the sprite is thrown from the hand), tackle (charges into them).
 #          throw style: press (clean and jerk: overhead, one dip, then throw).
 #          gas: turns round and lets one go; the loser turns green and keels over.
@@ -26,12 +28,13 @@
 # pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
 # art      path to a pose sheet (see README). Leave it out to use the code-drawn sprite.
+# head     outline of the head in the sheet's 'hit' cell: x,y,x,y,... in a 600-pixel cell. Used by explode.
 # look     colours and hairstyle for the code-drawn sprite.
 #          style: short | long | bob | pony | curly | bald | spiky | buzz | tuft
 #          beard: full | stub | mous    legs: trousers | shorts | skirt | nappy
 #
 # Built-in sprites: tea nappy ball eye look lego joke cap biscuit frog box burger star
-#                   club trowel shovel barbell volleyball footy bow note owl rugby gingerbread pizza pencil dino
+#                   club trowel shovel barbell dumbbell volleyball footy bow note owl rugby gingerbread pizza pencil dino
 
 # Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
 # (builtin: front_room | garden | seaside). The first one is also the title screen background.
@@ -55,6 +58,7 @@ fighters:
     quotes: ["In my day we didn't have special moves. We had manners."]
     look: {skin: "#efc4a4", hair: "#dedbd4", style: bald, beard: mous, beard_colour: "#dedbd4", glasses: true, top: "#8a6a48", sleeves: long, bottom: "#55555f", legs: trousers, shoes: "#3b2a1e"}
     art: art/grandad/sheet.webp
+    head: [262, 125, 340, 125, 340, 198, 318, 216, 290, 214, 272, 190, 262, 185]
 
   - id: grannie
     name: Grannie
@@ -67,6 +71,7 @@ fighters:
     quotes: ["Now sit down and I'll put the kettle on."]
     look: {skin: "#f2c9ab", hair: "#3a2a24", style: curly, glasses: true, top: "#a2649e", sleeves: long, bottom: "#4e4466", legs: skirt, shoes: "#5a2a3a"}
     art: art/grannie/sheet.webp
+    head: [250, 120, 375, 120, 375, 218, 340, 218, 318, 212, 284, 206, 250, 204]
 
   - id: rob
     name: Rob
@@ -78,17 +83,19 @@ fighters:
     quotes: ["Why did the fighter bring a ladder? To reach the next level."]
     look: {skin: "#eec0a0", hair: "#5a3a24", style: short, beard: stub, glasses: false, top: "#2c4c80", sleeves: short, bottom: "#3b5d8f", legs: trousers, shoes: "#e8e8e8"}
     art: art/rob/sheet.webp
+    head: [205, 120, 292, 120, 292, 190, 276, 204, 245, 203, 228, 200, 205, 195]
 
   - id: mikaela
     name: Mikaela
     group: 1
     height: 1.70
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: Power Clean, type: uppercut, sprite: barbell}
+    special: {name: Drop Set, type: projectile, sprite: dumbbell, pose: throw}
     finisher: {name: Personal Best, template: throw, text: "Three sets of ten. Then the bin."}
     quotes: ["Lights out. I mean it this time."]
     look: {skin: "#f0c4a2", hair: "#3a2318", style: long, top: "#c23a4c", sleeves: long, bottom: "#2b3552", legs: trousers, shoes: "#1e1e24"}
     art: art/mikaela/sheet.webp
+    head: [228, 120, 318, 120, 318, 185, 306, 198, 285, 200, 268, 204, 262, 212, 228, 222]
 
   - id: saoirse
     name: Saoirse
@@ -99,6 +106,7 @@ fighters:
     finisher: {name: Ace, template: head_off, style: serve, text: "Didn't even touch the net."}
     quotes: ["That was so embarrassing. For you."]
     art: art/saoirse/sheet.webp
+    head: [190, 120, 345, 120, 345, 190, 326, 200, 300, 204, 285, 200, 274, 206, 268, 222, 246, 246, 232, 272, 190, 272]
     look: {skin: "#f3cbad", hair: "#8e5a32", style: long, top: "#6a4ab4", sleeves: long, bottom: "#222230", legs: trousers, shoes: "#f0f0f0"}
 
   - id: cillian
@@ -106,10 +114,11 @@ fighters:
     group: 1
     height: 1.40
     stats: {speed: 4, power: 2, jump: 4}
-    special: {name: Speccy, type: uppercut}
+    special: {name: Drop Punt, type: projectile, sprite: footy, pose: kick, speed: 4}
     finisher: {name: Torpedo, template: head_off, style: punt, text: "Straight through the big sticks!"}
     quotes: ["Mind your hurley next time!"]
     art: art/cillian/sheet.webp
+    head: [285, 120, 385, 120, 385, 205, 355, 219, 335, 218, 312, 219, 292, 212, 285, 200]
     look: {skin: "#f1c6a6", hair: "#6a4428", style: spiky, top: "#2a8a4c", stripe: "#f2f2f2", sleeves: short, bottom: "#1f2f5a", legs: shorts, shoes: "#202020"}
 
   - id: orla
@@ -118,9 +127,10 @@ fighters:
     height: 1.22
     stats: {speed: 4, power: 2, jump: 5}
     special: {name: Allegro, type: swing, sprite: bow}
-    finisher: {name: Crescendo, template: explode, sprite: note, text: "That note was a bit sharp."}
+    finisher: {name: Crescendo, template: explode, sprite: note, frames: art/orla/finisher.webp, text: "That note was a bit sharp."}
     quotes: ["I won! Again! Write it down!"]
     art: art/orla/sheet.webp
+    head: [250, 120, 372, 120, 380, 190, 410, 200, 410, 245, 385, 238, 352, 226, 338, 232, 305, 228, 280, 218, 262, 205, 250, 190]
     look: {skin: "#f3cbad", hair: "#d6ad62", style: pony, top: "#e2609c", sleeves: short, bottom: "#4a3a8c", legs: trousers, shoes: "#e2609c"}
 
   - id: aidan
@@ -132,6 +142,7 @@ fighters:
     finisher: {name: Wheelie Bin, template: head_off, style: strike, text: "Taking out the rubbish."}
     quotes: ["Watch where you step!"]
     art: art/aidan/sheet.webp
+    head: [200, 120, 298, 120, 298, 198, 285, 208, 268, 227, 245, 224, 222, 220, 200, 215]
     look: {skin: "#f3cbad", hair: "#d6ad62", style: spiky, top: "#e68a2a", sleeves: short, bottom: "#3b5d8f", legs: shorts, shoes: "#2a6ad0"}
 
   - id: emily
@@ -143,6 +154,7 @@ fighters:
     finisher: {name: "¡Adiós!", template: head_off, style: throw, sprite: owl, text: "Your streak has ended."}
     quotes: ["I'm not angry. I'm just disappointed."]
     art: art/emily/sheet.webp
+    head: [222, 120, 365, 120, 365, 205, 335, 204, 318, 196, 304, 198, 288, 198, 276, 204, 262, 220, 222, 220]
     look: {skin: "#f0c4a2", hair: "#c69a58", style: bob, top: "#2a8a8e", sleeves: short, bottom: "#2f4a78", legs: trousers, shoes: "#a03a3a"}
 
   - id: dale
@@ -154,6 +166,7 @@ fighters:
     finisher: {name: Try Time, template: head_off, style: tackle, text: "And he goes over for the try!"}
     quotes: ["There's a few screws left over. That's normal."]
     art: art/dale/sheet.webp
+    head: [205, 120, 295, 120, 292, 188, 276, 212, 262, 221, 235, 214, 205, 190]
     look: {skin: "#e9bb98", hair: "#3a2a1c", style: buzz, beard: full, beard_colour: "#4a3020", top: "#6a6a74", sleeves: short, bottom: "#2f3f5f", legs: trousers, shoes: "#5a3a1e"}
 
   - id: oliver
@@ -161,10 +174,11 @@ fighters:
     group: 2
     height: 1.50
     stats: {speed: 3, power: 2, jump: 4}
-    special: {name: Bar Path, type: swing, sprite: barbell}
+    special: {name: Free Weight, type: projectile, sprite: dumbbell, pose: throw}
     finisher: {name: Clean and Jerk, template: throw, style: press, text: "Good lift! Three white lights."}
     quotes: ["GG. Easy."]
     art: art/oliver/sheet.webp
+    head: [215, 120, 302, 120, 302, 195, 288, 213, 268, 212, 246, 204, 215, 200]
     look: {skin: "#f1c6a6", hair: "#5a3a22", style: short, top: "#26262e", sleeves: long, bottom: "#3b5d8f", legs: trousers, shoes: "#d03a3a"}
 
   - id: ruairi
@@ -176,6 +190,7 @@ fighters:
     finisher: {name: Top Corner, template: head_off, style: shot, sprite: ball, text: "Get in!"}
     quotes: ["Top bins! Did you see that?"]
     art: art/ruairi/sheet.webp
+    head: [205, 120, 300, 120, 300, 215, 282, 232, 262, 234, 240, 227, 205, 218]
     look: {skin: "#f3cbad", hair: "#b0602a", style: spiky, top: "#c43030", stripe: "#f2f2f2", sleeves: short, bottom: "#f2f2f2", legs: shorts, shoes: "#202020"}
 
   - id: fintan
@@ -187,6 +202,7 @@ fighters:
     finisher: {name: Silent But Deadly, template: gas, text: "Who did that?!"}
     quotes: ["Can I have another biscuit now?"]
     art: art/fintan/sheet.webp
+    head: [195, 120, 318, 120, 318, 215, 300, 232, 285, 239, 255, 234, 245, 246, 195, 246]
     look: {skin: "#f3cbad", hair: "#8a6038", style: buzz, top: "#e2c02e", sleeves: short, bottom: "#2a6a4a", legs: shorts, shoes: "#2a2a2a"}
 
   - id: david
@@ -198,6 +214,7 @@ fighters:
     finisher: {name: Pizza Cutter, template: head_off, style: throw, sprite: pizza, text: "Slice of the day."}
     quotes: ["Who wants a burger? Well done. Like you."]
     art: art/david/sheet.webp
+    head: [282, 120, 372, 120, 372, 202, 345, 203, 335, 199, 315, 202, 292, 200, 282, 190]
     look: {skin: "#eec0a0", hair: "#2c1c12", style: short, beard: stub, glasses: true, top: "#4a7ab2", sleeves: short, bottom: "#a8915e", legs: trousers, shoes: "#4a2e1a"}
 
   - id: amanda
@@ -209,6 +226,7 @@ fighters:
     finisher: {name: Rubbed Out, template: pin, sprite: pencil, text: "Back to the drawing board."}
     quotes: ["Shoes on, coats on, we are LEAVING."]
     art: art/amanda/sheet.webp
+    head: [215, 120, 378, 120, 378, 238, 350, 228, 318, 212, 300, 212, 285, 222, 266, 226, 240, 232, 236, 254, 215, 254]
     look: {skin: "#f0c4a2", hair: "#4a2c1a", style: pony, top: "#e2705e", sleeves: short, bottom: "#2b3552", legs: trousers, shoes: "#f0f0f0"}
 
   - id: malachy
@@ -220,6 +238,7 @@ fighters:
     finisher: {name: Jurassic Snack, template: chomp, sprite: dino, text: "RAWRRR!"}
     quotes: ["NO! I'M NOT TIRED!"]
     art: art/malachy/sheet.webp
+    head: [240, 120, 375, 120, 375, 232, 345, 243, 325, 246, 305, 250, 288, 253, 265, 245, 240, 225]
     look: {skin: "#f5cfb2", hair: "#7a5030", style: spiky, top: "#5aa64a", sleeves: short, bottom: "#2f4a78", legs: shorts, shoes: "#d03a3a"}
 
   - id: senan
@@ -231,4 +250,5 @@ fighters:
     finisher: {name: Code Brown, template: head_off, style: throw, sprite: nappy, text: "Who needs changing now?"}
     quotes: ["Ba ba ba! (Translation: you lose.)"]
     art: art/senan/sheet.webp
+    head: [255, 120, 405, 120, 405, 250, 372, 262, 345, 272, 315, 275, 285, 264, 260, 248]
     look: {skin: "#f6d2b6", hair: "#c89a60", style: tuft, top: "#8cc2e2", sleeves: long, bottom: "#f6f6f6", legs: nappy, shoes: "#f6d2b6"}
