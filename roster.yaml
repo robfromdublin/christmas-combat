@@ -8,7 +8,9 @@
 #          swing: steps in and swings the sprite (club, trowel...). A sprite on an uppercut is held in the hand.
 #          (Fighters with image art show the weapon in their own special.png, so the sprite isn't drawn for them.)
 #          optional: speed (default 3.4), low: true (slides along the floor; jump it),
-#          pose: kick | throw (projectiles: use the kick or overarm throw poses instead of the special one).
+#          pose: kick | throw | point (projectiles: use the kick poses, the overarm throw poses, or the special pose
+#            then the finisher pose, instead of only the special one).
+#          hand: [forward, up] where the object leaves from, as a share of the fighter's height.
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
 #          template: rain | giant | shrink | send_to_bed | transform | head_off | throw | explode
 #          head_off: the loser's head comes clean off (no blood). style:
@@ -28,12 +30,12 @@
 # pronoun  him | her. Used for "FINISH HIM!". Leave it out for "FINISH THEM!".
 # quotes   one is picked at random on the victory screen.
 # art      path to a pose sheet (see README). Leave it out to use the code-drawn sprite.
-# head     outline of the head in the sheet's 'hit' cell: x,y,x,y,... in a 600-pixel cell. Used by explode.
+# head     outline of the head in the sheet's 'hit' cell: x,y,x,y,... in a 600-pixel cell. Used by explode and head_off.
 # look     colours and hairstyle for the code-drawn sprite.
 #          style: short | long | bob | pony | curly | bald | spiky | buzz | tuft
 #          beard: full | stub | mous    legs: trousers | shorts | skirt | nappy
 #
-# Built-in sprites: tea nappy ball eye look lego joke cap biscuit frog box burger star
+# Built-in sprites (those with a painted version in art/items/ use it; sizes are in HD in index.html): tea nappy ball eye look lego joke cap biscuit frog box burger star
 #                   club trowel shovel barbell dumbbell volleyball footy bow note owl rugby gingerbread pizza pencil dino
 
 # Arenas. Each is either an image (art/stages/*.webp, 16:9) or a built-in code-drawn one
@@ -78,7 +80,7 @@ fighters:
     group: 1
     height: 1.80
     stats: {speed: 2, power: 3, jump: 3}
-    special: {name: Top Bins, type: projectile, sprite: ball}
+    special: {name: Top Bins, type: projectile, sprite: ball, pose: kick}
     finisher: {name: Back of the Net, template: head_off, sprite: ball, text: "He shoots... HE SCORES!"}
     quotes: ["Why did the fighter bring a ladder? To reach the next level."]
     look: {skin: "#eec0a0", hair: "#5a3a24", style: short, beard: stub, glasses: false, top: "#2c4c80", sleeves: short, bottom: "#3b5d8f", legs: trousers, shoes: "#e8e8e8"}
@@ -102,7 +104,7 @@ fighters:
     group: 1
     height: 1.55
     stats: {speed: 3, power: 2, jump: 4}
-    special: {name: Spike, type: projectile, sprite: volleyball, speed: 4.5}
+    special: {name: Spike, type: projectile, sprite: volleyball, speed: 4.5, hand: [0.42, 0.5]}
     finisher: {name: Ace, template: head_off, style: serve, text: "Didn't even touch the net."}
     quotes: ["That was so embarrassing. For you."]
     art: art/saoirse/sheet.webp
@@ -186,7 +188,7 @@ fighters:
     group: 2
     height: 1.40
     stats: {speed: 4, power: 2, jump: 4}
-    special: {name: Volley, type: projectile, sprite: ball}
+    special: {name: Volley, type: projectile, sprite: ball, pose: kick}
     finisher: {name: Top Corner, template: head_off, style: shot, sprite: ball, text: "Get in!"}
     quotes: ["Top bins! Did you see that?"]
     art: art/ruairi/sheet.webp
@@ -234,7 +236,7 @@ fighters:
     group: 1
     height: 1.03
     stats: {speed: 5, power: 1, jump: 4}
-    special: {name: "Rawr!", type: projectile, sprite: dino}
+    special: {name: "Rawr!", type: projectile, sprite: dino, pose: point}
     finisher: {name: Jurassic Snack, template: chomp, sprite: dino, text: "RAWRRR!"}
     quotes: ["NO! I'M NOT TIRED!"]
     art: art/malachy/sheet.webp

@@ -12,6 +12,7 @@ Fighter poses (one image each, character facing right, plain green background):
   idle walk crouch jump punch kick block hit down special win finisher
 Missing poses fall back to idle. Optional fixes in private/raw/<id>/adjust.yaml, e.g.
   kick: {scale: 1.05, dx: -20, flip: true}
+  special: {erase: [470,0, 600,0, 600,400, 470,400]}   # outline (600-pixel cell) to remove, e.g. a painted-in thrown object
   no_green: true      # nothing the character wears is green, so remove all green tint (thin props, loose hair)
   no_green: 15        # same, but keep faint green up to this strength (dark green trim on a kit)
 Run with the project venv:  .venv/bin/python tools/prep_art.py fighter rob
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 POSES = "idle walk crouch jump punch kick block hit down special win finisher".split()
@@ -107,7 +108,13 @@ def cutout(path, no_green=None):
     ch = int(np.argmax(bg))
     others = [c for c in range(3) if c != ch]
     cap = np.maximum(im[..., others[0]], im[..., others[1]])
-    im[..., ch] = np.where(edge, np.minimum(im[..., ch], cap), im[..., ch])
+    magenta = bg[0] > 180 and bg[2] > 180 and bg[1] < 90
+    if not magenta:
+        im[..., ch] = np.where(edge, np.minimum(im[..., ch], cap), im[..., ch])
+    if magenta:  # it bleeds into red and blue together
+        over = np.where(edge, np.clip(np.minimum(im[..., 0], im[..., 2]) - im[..., 1], 0, None), 0)
+        im[..., 0] -= over
+        im[..., 2] -= over
 
     ys, xs = np.nonzero(alpha > 0.1)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -152,7 +159,13 @@ def fighter(fid):
         x = round(CELL / 2 - ax + float(a.get("dx", 0)))
         x = min(max(x, 0), CELL - img.width)
         y = CELL - FOOT_PAD - img.height + int(a.get("dy", 0))
-        sheet.alpha_composite(img, ((i % 4) * CELL + x, (i // 4) * CELL + y))
+        tile = Image.new("RGBA", (CELL, CELL))
+        tile.alpha_composite(img, (x, y))
+        if a.get("erase"):
+            gone = Image.new("L", tile.size)
+            ImageDraw.Draw(gone).polygon(a["erase"], fill=255)
+            tile.paste((0, 0, 0, 0), (0, 0), gone)
+        sheet.alpha_composite(tile, ((i % 4) * CELL, (i // 4) * CELL))
         print(f"  {pose:9} {'from ' + src.name if src else 'missing, using idle'}  ({img.width}x{img.height})")
     out = ROOT / "art" / fid / "sheet.webp"
     out.parent.mkdir(parents=True, exist_ok=True)
