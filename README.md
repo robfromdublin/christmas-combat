@@ -31,7 +31,6 @@ Win the match, then press special when it says FINISH HIM to perform your finish
 
 - `index.html`: the engine (fighting, CPU, menus, finisher templates, code-drawn fallback sprites).
   `ZOOM` near the top sets how large the fighters are against the background (1 = original size; the arena narrows to match).
-  `ZOOM` near the top sets how large the fighters are against the background (1 = original size; the arena narrows to match).
 - `roster.yaml`: every fighter: name, size, stats, special, finisher, quotes, art. The comments at the top list every option.
 - `art/<id>/sheet.webp`: optional pose sheet per fighter: a 4 × 3 grid of square cells, character facing right with feet on the bottom of each cell, transparent background.
   Cells, left to right, top to bottom: idle, walk, crouch, jump / punch, kick, block, hit / knocked down, special, victory, finisher.
