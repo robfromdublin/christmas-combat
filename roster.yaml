@@ -10,6 +10,7 @@
 #          optional: speed (default 3.4), low: true (slides along the floor; jump it),
 #          pose: kick | throw | point (projectiles: use the kick poses, the overarm throw poses, or the special pose
 #            then the finisher pose, instead of only the special one).
+#          pose: ride (dash: special pose to get going, then the finisher pose, e.g. a bike wheelie).
 #          hand: [forward, up] where the object leaves from, as a share of the fighter's height.
 # finisher shown after winning the match, if the winner presses SPECIAL while the loser is dazed.
 #          template: rain | giant | shrink | send_to_bed | transform | head_off | throw | explode
@@ -140,9 +141,9 @@ fighters:
     group: 1
     height: 1.22
     stats: {speed: 4, power: 2, jump: 5}
-    special: {name: Skid Mark, type: dash, low: true}
-    finisher: {name: Wheelie Bin, template: head_off, style: strike, text: "Taking out the rubbish."}
-    quotes: ["Watch where you step!"]
+    special: {name: Wheelie, type: dash, pose: ride}
+    finisher: {name: Wheelie Good, template: head_off, style: tackle, text: "Look out, no brakes!"}
+    quotes: ["Did you see that wheelie?!", "Eat my dust!", "You need stabilisers!"]
     art: art/aidan/sheet.webp
     head: [200, 120, 298, 120, 298, 198, 285, 208, 268, 227, 245, 224, 222, 220, 200, 215]
     look: {skin: "#f3cbad", hair: "#d6ad62", style: spiky, top: "#e68a2a", sleeves: short, bottom: "#3b5d8f", legs: shorts, shoes: "#2a6ad0"}
